@@ -2,6 +2,8 @@
 - **Status:** done — Part 1 (PR list) and Part 2 (Timeline rows, 2026-11-20)
 - **Milestone:** — (extends the severity-filter homework) · **Packages:** server, client
 - **Owner:** Eduard Pershyn
+- **Old spec:** written for the agent flow before 2026-11-29 (see `specs/README.md`); its
+  agent names and plan files may not match the current rules.
 
 ## Problem
 

@@ -4,8 +4,8 @@ Findings specific to `e2e/`.
 Cross-module lessons go in `../INSIGHTS.md`.
 
 Written by the `engineering-insights` skill (`../.claude/skills/engineering-insights/`).
-**Append-only:** add one bullet to the end of a section; never reword or delete. Pruning is
-a human review step. Entry format:
+Entries are at most 5 lines; edit or delete them when they go stale, and prune per the
+skill's `PRUNE.md`. No session notes. Entry format:
 
 ```
 - **YYYY-MM-DD** — <specific fact and what to do>. Why: <cause>. Ref: `path:line`
@@ -34,27 +34,19 @@ _None yet._
   (`children.length === 0`) whose `textContent` includes X, so it cannot click a link or
   button that also holds an icon (`<a><svg/>Name</a>`): it fails with no match. Use
   `find role link|button click --name X` (accessibility tree; icons add nothing to the name).
-  Ref: `e2e/specs/08-skills.flow.json`, agent-browser `handle_semantic_locator` (superseded 2026-11-25)
-- **2026-11-25** — agent-browser clicks at screen coordinates and does not wait for the
-  element to stop moving (unlike Playwright). An element inside the kit `Drawer` (200 ms
-  `ddslidein`) clicked right after it appears gets a click that misses, so `✓ Done` is
-  printed but nothing happens (here: no navigation, `wait --url tab=skills` timed out).
-  Add `["wait", "500"]` before clicking inside a drawer, then assert with `wait --url`.
-  Reproduced locally with agent-browser 0.44.0 + system Chrome; 3/3 passes with the wait.
-  Ref: `e2e/specs/08-skills.flow.json`, `client/src/vendor/ui/kit/Drawer.tsx:37`
+  Ref: `e2e/specs/08-skills.flow.json`, agent-browser `handle_semantic_locator`
+- **2026-11-25** — agent-browser clicks at screen coordinates and doesn't wait for the element
+  to stop moving, so a click inside the kit `Drawer` (200 ms slide-in) right after it appears
+  misses while printing `✓ Done`. Add `["wait", "500"]` before clicking inside a drawer, then
+  assert with `wait --url`. Ref: `e2e/specs/08-skills.flow.json`, `client/src/vendor/ui/kit/Drawer.tsx:37`
+- **2026-11-27** — `find role button hover --name X` asserts a button exists without clicking it
+  (useful when a click would make a model call). Passed in CI e2e run `46195034115`
+  (2026-11-28). Ref: `e2e/specs/10-intent.flow.json`
 
 ## Recurring Errors & Fixes
 
 _None yet._
 
-## Session Notes
-
-_None yet._
-
 ## Open Questions
 
-- **2026-11-27** — `10-intent.flow.json` uses `find role button hover --name Reclassify` to
-  assert the button exists without clicking it (clicking would make a model call). No other flow
-  uses `hover`, and agent-browser was not installed on this machine, so neither the step nor the
-  flow has been run. If the step fails, replace it with `wait --text Reclassify`.
-  Ref: `e2e/specs/10-intent.flow.json`
+_None yet._

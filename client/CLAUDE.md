@@ -33,9 +33,12 @@ TypeScript 5.9 · vitest 2.1 + jsdom + React Testing Library
 - `src/vendor/shared` is this package's OWN copy of the contracts and has diverged from
   `server/src/vendor/shared` — a contract change must update both.
 - Some `messages/en/*.json` namespaces (blast, eval, memory, …) are for later milestones; keep them.
+- `@testing-library/user-event` is NOT installed (the `react-testing-library` skill assumes it): use
+  `fireEvent` from `@testing-library/react`, as every existing test does.
 
 ## Do not touch
 - `src/vendor/ui/**` (vendored design system) — extend via new components, read its README first.
+  Exception: nav data in `src/vendor/ui/nav.ts` (the Sidebar reads `NAV` directly).
 
 ## Read when
 - Adding a route or a data hook → `README.md` (UI route map)

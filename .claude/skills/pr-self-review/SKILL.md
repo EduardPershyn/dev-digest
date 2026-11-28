@@ -2,7 +2,7 @@
 name: pr-self-review
 description: "Manual pre-PR review of the current branch's pending changes (committed since the merge-base with main, plus uncommitted and untracked files). Routes each changed file to the project skills that govern it (frontend skills for client/, onion-architecture for server/ and reviewer-core/, security, zod, drizzle, …) via routing.json, runs one reviewer subagent per skill slice plus deterministic repo checks (lint:arch, typecheck, schema-without-migration, secrets, shared-contract drift), grounds every finding in the diff, re-checks CRITICALs, and prints a verdict: READY TO MERGE, or NOT READY if at least one CRITICAL finding remains. Advisory only: never pushes, posts, blocks or edits code."
 disable-model-invocation: true
-argument-hint: "[--base main] [--base-ref <ref>] [--skills a,b] [--force] [--max-parallel 6] [--slice-lines 800] [--max-lines 4000] [--model <name>]"
+argument-hint: "[--base main] [--base-ref <ref>] [--skills a,b] [--force] [--no-fetch] [--max-parallel 6] [--slice-lines 800] [--max-lines 4000] [--max-recheck 10] [--model <name>]"
 ---
 
 # PR self-review
@@ -93,7 +93,7 @@ Wait for all of them. Skip this step when `recheck` is empty.
 | `finding.schema.json` | What a reviewer writes. |
 | `templates/reviewer.md`, `templates/verifier.md` | Subagent prompts; `route` / `ground` fill them in. |
 | `scripts/gate.mjs`, `scripts/lib/*` | Deterministic CLI (Node ≥22, no deps). |
-| `scripts/gate.test.mjs` | `node --test .claude/skills/pr-self-review/scripts/` |
+| `scripts/gate.test.mjs` | `node --test .claude/skills/pr-self-review/scripts/gate.test.mjs` (Node 22 can't take a directory) |
 | `evals/` | Behaviour cases for the whole skill. |
 
 Run output lives in `.devdigest/self-review/<head12>-<diff fingerprint>/` (gitignored):

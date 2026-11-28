@@ -1,6 +1,10 @@
 # Skills
 
-Reusable AI skills that provide specialized knowledge and workflows. Canonical location is `.claude/skills/` with a symlink at `.cursor/skills/ → ../.claude/skills` for Cursor compatibility. Shared with the team via version control.
+Reusable AI skills that provide specialized knowledge and workflows. They live in `.claude/skills/` and are shared with the team via version control.
+
+**When a skill applies:** [`pr-self-review/routing.json`](pr-self-review/routing.json) is the one
+path → skill map. Spec steps, the `implementer`, the `reviewer` and `/pr-self-review` all use it,
+so a new skill gets an entry there.
 
 ## Catalog
 
@@ -23,16 +27,15 @@ Reusable AI skills that provide specialized knowledge and workflows. Canonical l
 
 ## What Are Skills?
 
-Skills are modular packages that extend the AI agent with specialized knowledge and workflows. Unlike rules (always applied) or agents (invoked for specific tasks), skills are loaded on-demand when the agent determines they're relevant.
+Skills are modular packages that extend the AI agent with specialized knowledge and workflows. Unlike `CLAUDE.md` files (always loaded) or subagents (invoked for specific tasks), skills are loaded on-demand when the agent determines they're relevant.
 
-### Skills vs Rules vs Commands vs Agents
+### Skills vs CLAUDE.md vs Agents
 
 | Type | Scope | Loaded | Purpose |
 |------|-------|--------|---------|
-| **Rules** (`.mdc`) | Project conventions | Always or by file pattern | Persistent guardrails |
-| **Commands** (`.md`) | User actions | On `/command` invocation | Slash commands |
-| **Skills** (`.md`) | Domain knowledge | On-demand by agent | Specialized knowledge |
-| **Agents** (`.md`) | Workflows | Via Task tool | Subagent orchestration |
+| **`CLAUDE.md`** | Project / module conventions | Always (root, plus the module you work in) | Persistent guardrails |
+| **Skills** (`SKILL.md`) | Domain knowledge, workflows | On demand by the agent, or by `/<name>` | Specialized knowledge |
+| **Agents** (`.claude/agents/*.md`) | Delegated tasks | Via the Agent tool | Subagent orchestration |
 
 ## Creating New Skills
 

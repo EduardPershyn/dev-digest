@@ -9,7 +9,7 @@ postgres 3.4 · zod 3.25 · tsx · vitest 2.1 · testcontainers · pgvector (pg1
 
 ## Commands (pnpm)
 - dev `pnpm dev` (:3001) · types `pnpm typecheck` · build `pnpm build`
-- architecture `pnpm lint:arch` (dependency-cruiser; legacy violations baselined — never grow the baseline)
+- architecture `pnpm lint:arch` (dependency-cruiser; the baseline is empty — never grow it)
 - unit `pnpm exec vitest run --exclude '**/*.it.test.ts'` (no Docker)
 - integration `pnpm exec vitest run .it.test` (needs Docker)
 - DB: edit `src/db/schema/*` → `pnpm db:generate` → `pnpm db:migrate` · `pnpm db:seed` (idempotent)
@@ -36,6 +36,8 @@ postgres 3.4 · zod 3.25 · tsx · vitest 2.1 · testcontainers · pgvector (pg1
 - Secrets go through `SecretsProvider` only — not `process.env` directly, never the DB.
 - Reviews are fire-and-forget after `POST /pulls/:id/review`; progress flows over the SSE `runBus`.
 - Boot reaps `running` agent_runs — assumes ONE API instance per DB.
+- `pnpm typecheck` also compiles `../reviewer-core/src` via path aliases, so it needs
+  `reviewer-core/node_modules` too; without them it prints false TS2307 errors in `reviewer-core/src/llm/*`.
 
 ## Do not touch
 - Existing files in `src/db/migrations/**` — add new migrations, never edit old ones.

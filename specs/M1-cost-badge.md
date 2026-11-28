@@ -2,6 +2,8 @@
 - **Status:** done
 - **Milestone:** M1 · **Packages:** server, client (reviewer-core: none — read-only dependency)
 - **Owner:** Eduard Pershyn
+- **Old spec:** written for the agent flow before 2026-11-29 (see `specs/README.md`); its
+  agent names and plan files may not match the current rules.
 - **Revised:** 2026-11-20 — the PR-list Cost column now totals **all** review runs of the PR
   (lifetime spend) instead of the latest review batch.
 

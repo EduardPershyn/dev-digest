@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Read(**/.env.local)",
+      "Edit(**/.env.local)",
+      "Read(~/.devdigest/secrets.json)",
+      "Edit(~/.devdigest/secrets.json)"
+    ],
+    "ask": [
+      "Bash(*lint:arch:baseline*)"
+    ]
+  }
+}

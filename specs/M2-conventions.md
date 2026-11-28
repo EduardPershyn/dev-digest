@@ -2,6 +2,8 @@
 - **Status:** in-progress
 - **Milestone:** M2 · **Packages:** server, client (+ both `@devdigest/shared` copies), docs, specs fixtures
 - **Owner:** Eduard Pershyn
+- **Old spec:** written for the agent flow before 2026-11-29 (see `specs/README.md`); its
+  agent names and plan files may not match the current rules.
 
 ## Problem
 

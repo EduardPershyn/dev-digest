@@ -1,6 +1,6 @@
 ---
 name: engineering-insights
-description: Records a confirmed, non-obvious engineering finding as an append-only entry in the INSIGHTS.md of the DevDigest module being worked on (server/, client/, reviewer-core/, e2e/, or the root INSIGHTS.md for cross-module findings). Use proactively, without being asked, as soon as something is confirmed that a future session would otherwise rediscover the hard way. That includes an approach that worked after others failed, a dead end or antipattern, an undocumented codebase convention or decision, a dependency or tooling quirk, an error that recurred and its verified fix, or a question left unresolved. Also use once at the end of any task that changed code, to add a dated session note, and when the user says "remember this", "note that", "add an insight" or "wrap up". Not for generic programming advice or anything a CLAUDE.md, README or the code already states.
+description: Records a confirmed, non-obvious engineering finding as a short entry in the INSIGHTS.md of the DevDigest module being worked on (server/, client/, reviewer-core/, e2e/, or the root INSIGHTS.md for cross-module findings), and prunes those files. Use proactively, without being asked, as soon as something is confirmed that a future session would otherwise rediscover the hard way — an approach that worked after others failed, a dead end, an undocumented convention, a tooling quirk, a recurring error and its verified fix, or an open question. Also use at the end of a task that changed code; when a milestone is done or a file passes 30 entries; and when the user says "remember this", "note that", "add an insight", "wrap up", "clean up insights" or "prune insights". Not for generic advice, task logs, or anything a CLAUDE.md, README, spec, git history or the code already states.
 ---
 
 # Engineering insights
@@ -17,32 +17,39 @@ Turns what this session learned into notes the next session reads before it star
 | Codebase Patterns | found a convention or architectural decision the code doesn't explain itself |
 | Tool & Library Notes | hit a quirk of a dependency, CLI, Docker, CI or the test runner |
 | Recurring Errors & Fixes | saw an error (quote the exact message) and confirmed its fix |
-| Session Notes | finished a task that took real work (skip typo and config-only edits) |
 | Open Questions | left something unexplained or unverified |
 
-## Steps
+No session notes or task logs: the git log and the spec already record what was done.
 
-1. **Gate.** Write only what is confirmed (fix verified, behaviour reproduced) and passes the
-   cold-read test: an agent that reads only this entry knows what to do. If it is obvious to
-   anyone reading the code, or a `CLAUDE.md`/`README` already says it, skip it.
+## Record
+
+1. **Gate.** Record only confirmed findings (fix verified, behaviour reproduced) that pass the
+   cold-read test: an agent that reads only this entry knows what to do. If it's obvious from
+   the code, or already in a `CLAUDE.md`, README, spec or the git log, skip it.
 2. **Route** by the paths the finding is about: `server/**` (including
-   `src/modules/repo-intel/`) goes to `server/INSIGHTS.md`. `client/**`, `reviewer-core/**`
-   and `e2e/**` go to their own file. Findings spanning more than one module, or about
-   `scripts/`, `docs/`, `.github/` or `docker-compose.yml`, go to the root `INSIGHTS.md`.
-3. **Dedupe.** Read the target file first. If an entry already says it, add nothing. If the
-   new finding corrects an old entry, add the new one and append ` (superseded YYYY-MM-DD)`
-   to the old one.
-4. **Append** one bullet at the end of its section, replacing `_None yet._` if it is there.
-   Use today's date and real names (file, function, command, error text, number). Wrap long
-   entries with a two-space indent:
+   `src/modules/repo-intel/`) → `server/INSIGHTS.md`; `client/**`, `reviewer-core/**` and
+   `e2e/**` → their own file. Findings spanning more than one module, or about `scripts/`,
+   `docs/`, `.github/`, `.claude/` or `docker-compose.yml` → root `INSIGHTS.md`.
+3. **Dedupe.** Read the file first. If the finding is already there, add nothing. If it
+   corrects or extends an entry, edit that entry in place. Git keeps the history.
+4. **Write** one bullet of at most 5 lines (the files wrap at ~95 columns) at the end of its
+   section (replacing `_None yet._`), with today's date and real names (file, function,
+   command, error text). Wrap with a two-space indent:
    ```
    - **YYYY-MM-DD** — <specific fact and what to do>. Why: <cause>. Ref: `path:line`
    ```
-5. **Never** reword, reorder or delete existing entries. Pruning is a human review step.
-6. **Promote** when a finding bites a second time (the entry already exists): suggest a
-   one-line Gotcha for that module's `CLAUDE.md` to the user. Only after they agree, add it
-   and append ` (promoted)` to the entry.
-7. **Report** to the user in one line which file and section you wrote to and what the entry
-   says, so they can spot-check it. Then carry on with the task.
+5. **Promote** when a finding bites twice or every session needs it: suggest a one-line Gotcha
+   for that module's `CLAUDE.md`, a skill edit or a doc change. Make the change only after the
+   user agrees, then delete the entry. In a subagent, don't ask: list the promotion in your
+   report for the main session, and keep the entry.
+6. **Report** in one line which file and section you changed and what the entry says. Then
+   carry on.
+
+## Clean up
+
+When a milestone is done, a file passes 30 entries, or the user asks: follow
+[PRUNE.md](PRUNE.md). It removes outdated, duplicate and covered entries, promotes the ones
+every session needs, and applies changes only after the user approves one table. When unsure,
+keep the entry.
 
 Not sure whether a finding clears the bar? See [examples.md](examples.md).

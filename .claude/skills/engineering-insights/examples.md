@@ -33,7 +33,8 @@ The first two pairs come from the MindStudio Learnings.md guide (24.03.2026).
 - "Tests that import `test/helpers/pg.ts` must be named `*.it.test.ts`." This is already in
   `server/CLAUDE.md` under Gotchas. If it bit you anyway, that is a reason to **promote** it,
   not to duplicate it.
-- "Fixed a typo in the PR list header." This is trivial, so it gets no Session Note.
+- "Added a `callers` slot to the review prompt." This is a task log: git and the spec
+  already record it.
 - "I think the SSE `runBus` drops events." You haven't checked it, so it is not a fact. Write
   it as an Open Question:
   ```
@@ -51,8 +52,4 @@ The first two pairs come from the MindStudio Learnings.md guide (24.03.2026).
 ## Recurring Errors & Fixes
 - **DATE** — `EADDRINUSE :::3001` on `pnpm dev` after a crash: the `tsx watch` child outlives
   its parent; run `pkill -f "tsx watch"`. Ref: …
-
-## Session Notes
-- **DATE** — Added a `callers` slot to the review prompt; it is omitted when empty, as the
-  prompt contract requires.
 ```

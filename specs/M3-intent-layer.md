@@ -2,6 +2,8 @@
 - **Status:** draft
 - **Milestone:** M3 · **Packages:** server, reviewer-core, client (+ both `@devdigest/shared` copies), e2e, docs
 - **Owner:** Eduard Pershyn
+- **Old spec:** written for the agent flow before 2026-11-29 (see `specs/README.md`); its
+  agent names and plan files may not match the current rules.
 - **Plan:** [`M3-intent-layer/plans/2026-11-27-intent-layer.md`](M3-intent-layer/plans/2026-11-27-intent-layer.md)
 
 ## Problem
@@ -234,5 +236,5 @@ Risks carried over from the plan; each is open until the live checks are done.
 - **Staleness gap:** the hash does not cover edits to linked issues or docs after classification. Those need a manual Reclassify, and the README will document this.
 - **GitHub rate limits:** ≤10 sequential reads with the existing retry and timeout. A 403 becomes `missing{forbidden}`.
 - **Strict schema on DeepSeek:** `require_parameters` may route to fewer providers, or fail outright. A failure gives a 502 and a failed card state, and the user can pick another model in Settings. Confirm with one live call.
-- **Server-only `adapters.ts` change:** this deliberately breaks the "update both copies" rule. The plan-verifier should accept it as an exception.
+- **Server-only `adapters.ts` change:** this deliberately breaks the "update both copies" rule. The reviewer should accept it as an exception.
 - **Low-confidence filtering:** the filter still runs when confidence is `low`, per decision 4. The card shows the low confidence.

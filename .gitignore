@@ -27,3 +27,4 @@ test-results/
 
 # Claude Code agent worktrees (isolation: "worktree"), local only
 .claude/worktrees/
+.claude/settings.local.json
