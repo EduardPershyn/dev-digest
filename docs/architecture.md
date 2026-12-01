@@ -47,6 +47,9 @@ Since M4, `mcp/` lets an MCP client start and read reviews: a separate stdio pro
 calls the API (no DB, no secrets, no `@devdigest/shared` import). Its fixtures are checked against
 the contracts by `server/test/mcp-fixtures.test.ts`.
 
+Also since M4, `GET /pulls/:id/blast` turns the stored index into a PR's blast radius, shown on the
+Overview tab and by the MCP tool `get_blast_radius` (`../server/README.md`).
+
 Each package has its own README with deeper diagrams:
 [`client`](../client/README.md) (UI route map) ·
 [`server`](../server/README.md) (API map) ·

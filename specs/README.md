@@ -42,7 +42,7 @@ the whole flow is in `.claude/agents/README.md`.
 |------|--------|----------|
 | [agent-flow](agent-flow.md) | done | .claude, specs (tooling) |
 | [M4-mcp-server](M4-mcp-server.md) | done | mcp (new), server (+ both shared copies) |
-| [M4-blast-radius](M4-blast-radius.md) | draft | server, client (+ both shared copies), mcp, e2e |
+| [M4-blast-radius](M4-blast-radius.md) | done | server, client (+ both shared copies), mcp, e2e |
 
 ## Old specs (history)
 Written before 2026-12-01, in older formats with `plans/` folders and agents that no longer exist.

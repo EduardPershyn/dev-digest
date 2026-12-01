@@ -1,5 +1,5 @@
 # Blast Radius
-- **Status:** draft
+- **Status:** done
 - **Milestone:** M4 · **Packages:** server, client (+ both `@devdigest/shared` copies), mcp, e2e
 - **Owner:** Eduard Pershyn · **Branch:** `feat/m4-blast-radius`
 
@@ -107,7 +107,7 @@ Unknown repo or PR, and `changed_files: 0`, are errors that name a next step. Th
 says the map is of the indexed default branch. List plus instructions stays ≤ 8,000 characters.
 
 ## Steps
-### 1 [ ] Fix the blast facade
+### 1 [x] Fix the blast facade
 - Files: `server/src/modules/repo-intel/{service,types}.ts` (change), `server/test/repo-intel-blast.test.ts` (new)
 - Skills: onion-architecture
 - Do: the table in Design. Tests with a fake store: full, partial (also with no symbols), flag off,
@@ -115,7 +115,7 @@ says the map is of the indexed default branch. List plus instructions stays ≤ 
   `factsByFile`; on the index path `codeIndex` and `parser` throw if called.
 - Check: `cd server && pnpm exec vitest run repo-intel && pnpm typecheck && pnpm lint:arch`
 
-### 2 [ ] Add the contract, the blast module and its route
+### 2 [x] Add the contract, the blast module and its route
 - Files: `server/src/vendor/shared/contracts/review-api.ts`, `client/src/vendor/shared/contracts/review-api.ts`,
   `server/src/modules/index.ts` (change), `server/src/modules/blast/{routes,service,ports,helpers}.ts`,
   `server/test/{blast-map.test,blast-service.test,blast.it.test}.ts` (new)
@@ -126,7 +126,7 @@ says the map is of the indexed default branch. List plus instructions stays ≤ 
   an endpoint, response parses, partial index, unindexed repo, other workspace 404, zero model calls.
 - Check: `cd server && pnpm exec vitest run blast && pnpm typecheck && pnpm lint:arch && cd ../client && pnpm typecheck`
 
-### 3 [ ] Implement get_blast_radius
+### 3 [x] Implement get_blast_radius
 - Files: `mcp/src/{api,server}.ts`, `mcp/src/tools/get-blast-radius.ts`, `mcp/test/{tools,run-agent-on-pr}.test.ts`,
   `mcp/test/fake-api.ts`, `server/test/mcp-fixtures.test.ts` (change), `mcp/test/fixtures/blast.json` (new)
 - Skills: zod
@@ -135,7 +135,7 @@ says the map is of the indexed default branch. List plus instructions stays ≤ 
   GET only.
 - Check: `cd mcp && npm test && npm run typecheck && cd ../server && pnpm exec vitest run mcp-fixtures`
 
-### 4 [ ] Show the block on the Overview tab
+### 4 [x] Show the block on the Overview tab
 - Files: `client/src/lib/hooks/blast.ts`, `…/pulls/[number]/_components/BlastRadius/{BlastRadius.tsx,BlastRadius.test.tsx,helpers.ts,constants.ts,styles.ts,index.ts}`
   (new), `…/_components/OverviewTab/OverviewTab.tsx`, `…/_components/PrDetailView/PrDetailView.tsx`,
   `client/messages/en/blast.json` (change)
@@ -144,7 +144,7 @@ says the map is of the indexed default branch. List plus instructions stays ≤ 
   href with `indexed_sha` and with the default branch, collapse, crons apart from endpoints, every state.
 - Check: `cd client && pnpm exec vitest run BlastRadius && pnpm typecheck && pnpm test`
 
-### 5 [ ] Add the resync button
+### 5 [x] Add the resync button
 - Files: `client/src/lib/hooks/blast.ts`, `…/_components/BlastRadius/{BlastRadius.tsx,BlastRadius.test.tsx}`,
   `client/messages/en/blast.json` (change)
 - Skills: frontend-ui-architecture, react-best-practices, next-best-practices, react-testing-library
@@ -152,7 +152,7 @@ says the map is of the indexed default branch. List plus instructions stays ≤ 
   POST error; hidden for `flag_off`.
 - Check: `cd client && pnpm exec vitest run BlastRadius && pnpm typecheck && pnpm test`
 
-### 6 [ ] Add the browser flow
+### 6 [x] Add the browser flow
 - Files: `e2e/specs/12-blast-radius.flow.json` (new), `e2e/specs/README.md` (change)
 - Skills: —
 - Do: seeded PR #482 (repo without a clone): the Overview tab shows the block with the incomplete-index

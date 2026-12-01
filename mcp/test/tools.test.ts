@@ -368,13 +368,114 @@ describe('get_conventions', () => {
 });
 
 describe('get_blast_radius', () => {
-  it.each([BY_PR, { repo: 'any/thing', pr: 12345 }])('is always an error: %j', async (args) => {
-    const { isError, data, text } = await call(client, 'get_blast_radius', args);
+  const setBlast = (patch: Record<string, unknown>) => {
+    api.routes[FakeApi.BLAST] = { body: { ...fixture('blast'), ...patch } };
+  };
+
+  it('returns the map of the API, for a repo in any case', async () => {
+    const { isError, data } = await call(client, 'get_blast_radius', BY_PR);
+    expect(isError).toBe(false);
+    expect(data).toEqual({
+      summary: '3 changed symbols · 3 callers · 2 endpoints · 1 cron',
+      changed_symbols: 3,
+      downstream: [
+        {
+          symbol: 'rateLimit',
+          callers: ['src/routes/public.ts:14 (publicRoutes)', 'src/routes/admin.ts:9 (adminRoutes)'],
+          endpoints_affected: ['GET /v1/charges', 'POST /v1/charges'],
+          crons_affected: [],
+        },
+        {
+          symbol: 'resetLimits',
+          callers: ['src/jobs/nightly.ts:22 (nightly)'],
+          endpoints_affected: [],
+          crons_affected: ['0 3 * * *'],
+        },
+      ],
+      omitted_symbols: 0,
+      degraded: false,
+      reason: null,
+    });
+    expect(api.requests).toEqual(['GET /repos', FakeApi.PULL, FakeApi.BLAST]);
+  });
+
+  it('a degraded map keeps its reason and warns against "no impact"', async () => {
+    setBlast({ degraded: true, reason: 'index_partial' });
+    const { data } = await call(client, 'get_blast_radius', BY_PR);
+    expect(data).toMatchObject({ degraded: true, reason: 'index_partial' });
+    expect(data.downstream).toHaveLength(2);
+    expect(data.note).toContain('index_partial');
+    expect(data.note).toContain('callers may be missing');
+    expect(data.note).toContain('do not report "no impact"');
+    expect(data.note).toContain('resync');
+    setBlast({ degraded: true, reason: 'flag_off' });
+    expect((await call(client, 'get_blast_radius', BY_PR)).data.note).not.toContain('resync');
+    expect(keys(data)).toEqual(
+      [
+        'summary',
+        'changed_symbols',
+        'downstream',
+        'omitted_symbols',
+        'degraded',
+        'reason',
+        'note',
+      ].sort(),
+    );
+  });
+
+  it('returns the first 50 of 51 symbols and counts the omitted one', async () => {
+    const [group] = fixture('blast').downstream;
+    setBlast({
+      downstream: Array.from({ length: 51 }, (_, i) => ({ ...group, symbol: `s${i}` })),
+    });
+    const { data } = await call(client, 'get_blast_radius', BY_PR);
+    expect(data.downstream.map((d: any) => d.symbol)).toEqual(
+      Array.from({ length: 50 }, (_, i) => `s${i}`),
+    );
+    expect(data.omitted_symbols).toBe(1);
+  });
+
+  it('no callers in a complete index is an empty map without a note', async () => {
+    setBlast({ downstream: [], summary: '3 changed symbols · 0 callers · 0 endpoints · 0 crons' });
+    const { isError, data } = await call(client, 'get_blast_radius', BY_PR);
+    expect(isError).toBe(false);
+    expect(data).toMatchObject({ downstream: [], changed_symbols: 3, degraded: false });
+    expect(data.note).toBeUndefined();
+  });
+
+  it('a PR without stored files is an error that names the next step', async () => {
+    setBlast({ changed_symbols: [], downstream: [], changed_files: 0 });
+    const { isError, data, text } = await call(client, 'get_blast_radius', BY_PR);
     expect(isError).toBe(true);
     expect(data).toBeUndefined();
-    expect(text).toContain('not implemented');
     expect(text).toContain('Draw no conclusion');
-    expect(api.requests).toEqual([]);
+    expect(text).toContain('open the pull request in the studio');
+  });
+
+  it('an unknown repo lists the imported ones', async () => {
+    const { isError, text } = await call(client, 'get_blast_radius', { repo: 'acme/no', pr: 3 });
+    expect(isError).toBe(true);
+    expect(text).toContain('Acme/Payments-API');
+  });
+
+  it('an unknown PR names the next step', async () => {
+    const { isError, text } = await call(client, 'get_blast_radius', { ...BY_PR, pr: 99 });
+    expect(isError).toBe(true);
+    expect(text).toContain('#99 is not in DevDigest');
+    expect(text).toContain('studio');
+  });
+
+  it('an API failure is an error, not an empty map', async () => {
+    api.routes[FakeApi.BLAST] = apiError(500, 'internal_error', 'Internal error');
+    const { isError, text } = await call(client, 'get_blast_radius', BY_PR);
+    expect(isError).toBe(true);
+    expect(text).toContain('Retry once');
+  });
+
+  it('its description says that the map is of the indexed default branch', async () => {
+    const { tools } = await client.listTools();
+    const tool = tools.find((t) => t.name === 'get_blast_radius');
+    expect(tool?.description).toContain('indexed default branch');
   });
 });
 
@@ -386,6 +487,7 @@ describe('read-only tools', () => {
     await call(client, 'get_findings', { ...BY_PR, pr: 99 });
     await call(client, 'get_conventions', { repo: 'acme/payments-api' });
     await call(client, 'get_blast_radius', BY_PR);
+    await call(client, 'get_blast_radius', { ...BY_PR, pr: 99 });
     expect(api.methods()).toEqual(['GET']);
   });
 });

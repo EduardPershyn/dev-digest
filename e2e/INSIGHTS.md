@@ -42,6 +42,10 @@ _None yet._
 - **2026-11-27** — `find role button hover --name X` asserts a button exists without clicking it
   (useful when a click would make a model call). Passed in CI e2e run `46195034115`
   (2026-11-28). Ref: `e2e/specs/10-intent.flow.json`
+- **2026-12-01** — `agent-browser find text X click` does not wait for X: put `["wait", "--text",
+  "X"]` before it (flow 02 does). Flows 04/05/10/11 don't, and failed on it in a local `e2e.sh` run
+  whose API had a real GitHub token (it calls GitHub for `acme/payments-api`, so the list is slow).
+  The same flows passed from a copy of the tree without `.env*`. Ref: `e2e/specs/02-*.flow.json`
 
 ## Recurring Errors & Fixes
 

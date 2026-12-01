@@ -26,7 +26,7 @@ critical findings?*
 | `run_agent_on_pr` | `repo`, `pr`, `agent` | run output (below); the only tool that writes |
 | `get_findings` | `run_id`, or `repo` + `pr` (+ `agent`); `min_severity` | run output of a past run |
 | `get_conventions` | `repo` | `conventions[]: {rule, category, evidence}` (accepted only), `pending` |
-| `get_blast_radius` | `repo`, `pr` | always an error: not implemented |
+| `get_blast_radius` | `repo`, `pr` | `summary`, `changed_symbols` (count), `downstream[]: {symbol, callers[], endpoints_affected, crons_affected}`, `omitted_symbols`, `degraded`, `reason`, `note?` |
 
 - `repo` is `owner/name`, `agent` a name or id; both ignore case.
 - **Run output**: `run_id`, `status` (`done` / `running`), `agent`, `verdict`, `score`, `summary`,
@@ -36,6 +36,9 @@ critical findings?*
 - `run_agent_on_pr` syncs the PR from GitHub (imports it when missing), joins a run of that agent
   that is in progress or starts one, and polls every 3 s. At the wait cap it returns
   `status: running`; read the result later with `get_findings`. A client cancel leaves the run going.
+- `get_blast_radius` returns the map of `GET /pulls/:id/blast` (the indexed default branch), in its
+  order: callers as `file:line (name)`, at most 50 symbols, `omitted_symbols` counts the rest. A
+  degraded map carries a `note`; unknown repo or PR and a PR without stored files are errors.
 - Failed, cancelled and review-less runs are errors, never an empty result.
 
 ## Environment

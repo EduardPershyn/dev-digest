@@ -1,0 +1,14 @@
+{
+  "name": "PR Overview tab shows the blast radius block with the incomplete-index status (M4)",
+  "description": "Open PR #482, whose repository has no clone and no index, so GET /pulls/:id/blast is degraded with no_data. The Overview tab must show the incomplete-index status and its reason. The Resync button is located by role but never clicked (it would queue a job). The block title is upper-cased by CSS, so it is not waited for. Read-only seeded data. Spec: specs/M4-blast-radius.md.",
+  "steps": [
+    { "cmd": ["open", "{BASE}/"], "label": "load the app root" },
+    { "cmd": ["wait", "--url", "/pulls"], "label": "land on the PR list" },
+    { "cmd": ["wait", "--text", "Add rate limiting to public API endpoints"], "label": "seeded PR title row is visible" },
+    { "cmd": ["find", "text", "Add rate limiting to public API endpoints", "click"], "label": "open the PR row" },
+    { "cmd": ["wait", "--url", "/pulls/482"], "label": "navigate to the PR detail route (Overview is the default tab)" },
+    { "cmd": ["wait", "--text", "Incomplete index: callers may be missing."], "label": "the block shows the incomplete-index status" },
+    { "cmd": ["wait", "--text", "The repository is not indexed yet."], "label": "the status names the reason" },
+    { "cmd": ["find", "role", "button", "hover", "--name", "Resync index"], "label": "Resync button is present (hovered, never clicked)" }
+  ]
+}

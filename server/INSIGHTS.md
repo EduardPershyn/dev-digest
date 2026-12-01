@@ -65,6 +65,10 @@ _None yet._
 - **2026-11-25** — `pnpm db:seed` links skills only to agents that have no links yet, so an
   existing DB keeps its old skill links after the seeded skills change; relink by hand in the
   agent's Skills tab. Ref: `server/src/db/seed.ts:304`
+- **2026-12-01** — Index status `full` (so `getBlastRadius` `degraded: false`) does not mean every
+  file was indexed: `clean` ignores files cut at `MAX_INDEXED_FILES` (`stats.bounded`) and files over
+  `MAX_FILE_SIZE` (`stats.skippedTooLarge`), and nothing writes `repo_too_large`.
+  Ref: `server/src/modules/repo-intel/pipeline/full.ts:250`, `walk.ts:66`
 
 ## Tool & Library Notes
 

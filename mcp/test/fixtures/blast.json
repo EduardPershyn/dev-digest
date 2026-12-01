@@ -1,0 +1,29 @@
+{
+  "changed_symbols": [
+    { "name": "rateLimit", "file": "src/limiter.ts", "kind": "function" },
+    { "name": "resetLimits", "file": "src/limiter.ts", "kind": "function" },
+    { "name": "LimitOptions", "file": "src/limiter.ts", "kind": "interface" }
+  ],
+  "downstream": [
+    {
+      "symbol": "rateLimit",
+      "callers": [
+        { "name": "publicRoutes", "file": "src/routes/public.ts", "line": 14 },
+        { "name": "adminRoutes", "file": "src/routes/admin.ts", "line": 9 }
+      ],
+      "endpoints_affected": ["GET /v1/charges", "POST /v1/charges"],
+      "crons_affected": []
+    },
+    {
+      "symbol": "resetLimits",
+      "callers": [{ "name": "nightly", "file": "src/jobs/nightly.ts", "line": 22 }],
+      "endpoints_affected": [],
+      "crons_affected": ["0 3 * * *"]
+    }
+  ],
+  "summary": "3 changed symbols · 3 callers · 2 endpoints · 1 cron",
+  "degraded": false,
+  "reason": null,
+  "indexed_sha": "0f1e2d3c4b5a69788796a5b4c3d2e1f001020304",
+  "changed_files": 1
+}

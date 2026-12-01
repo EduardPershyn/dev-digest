@@ -50,8 +50,8 @@ export interface IndexState extends IndexResult {
 }
 
 // ---------------------------------------------------------------------------
-// Blast radius (facade method `getBlastRadius`). Adopted by blast/service.ts in
-// T2; in T1 the facade returns a degraded best-effort over container.codeIndex.
+// Blast radius (facade method `getBlastRadius`), consumed by modules/blast. Served from
+// the persistent index; without a usable one, a degraded best-effort over codeIndex.
 // ---------------------------------------------------------------------------
 
 export interface BlastChangedSymbol {
@@ -79,9 +79,17 @@ export interface BlastResult {
   /**
    * Per-caller-file precomputed facts, so consumers (blast) can attribute
    * endpoints/crons to the changed symbol whose callers live in that file.
-   * Present on the persistent (non-degraded) path; absent otherwise.
+   * From `file_facts` on the index path, from the clone in the fallback.
    */
   factsByFile?: Record<string, { endpoints: string[]; crons: string[] }>;
+  /** Where the map came from: the stored index, or the clone (no usable index). */
+  source: 'index' | 'fallback';
+  /**
+   * Commit the caller lines belong to (index path only; absent when the stored sha is empty). The
+   * fallback reads the clone, whose HEAD need not be the last indexed commit.
+   */
+  indexedSha?: string;
+  /** True in the fallback and on a `partial` index; `reason` says why. */
   degraded?: boolean;
   reason?: DegradedReason;
 }
