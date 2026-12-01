@@ -48,6 +48,7 @@ as *(manual)*.
 | [M2-conventions](M2-conventions.md) | in-progress | server, client, docs |
 | [M3-intent-layer](M3-intent-layer.md) | draft | server, reviewer-core, client, e2e |
 | [M3-smart-diff](M3-smart-diff.md) | in-progress | server, client |
+| [M4-mcp-server](M4-mcp-server.md) | draft | mcp (new), server (+ shared) |
 
 ## Template
 ```markdown
