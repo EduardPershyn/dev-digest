@@ -41,7 +41,7 @@ the whole flow is in `.claude/agents/README.md`.
 | Spec | Status | Packages |
 |------|--------|----------|
 | [agent-flow](agent-flow.md) | done | .claude, specs (tooling) |
-| [M4-mcp-server](M4-mcp-server.md) | draft | mcp (new), server (+ both shared copies) |
+| [M4-mcp-server](M4-mcp-server.md) | done | mcp (new), server (+ both shared copies) |
 
 ## Old specs (history)
 Written before 2026-12-01, in older formats with `plans/` folders and agents that no longer exist.

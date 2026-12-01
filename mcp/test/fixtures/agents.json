@@ -1,0 +1,32 @@
+[
+  {
+    "id": "3f0e9b1c-2c1d-4a55-9d1e-0a4a5f0f1a01",
+    "name": "Security Reviewer",
+    "description": "Finds vulnerabilities.",
+    "provider": "openai",
+    "model": "gpt-4.1",
+    "system_prompt": "You review code for security.",
+    "output_schema": null,
+    "enabled": true,
+    "version": 3,
+    "strategy": "single-pass",
+    "ci_fail_on": "critical",
+    "repo_intel": true,
+    "skill_count": 2
+  },
+  {
+    "id": "3f0e9b1c-2c1d-4a55-9d1e-0a4a5f0f1a02",
+    "name": "Performance Reviewer",
+    "description": "Finds slow code.",
+    "provider": "openrouter",
+    "model": "deepseek/deepseek-chat",
+    "system_prompt": "You review code for performance.",
+    "output_schema": null,
+    "enabled": false,
+    "version": 1,
+    "strategy": "auto",
+    "ci_fail_on": "never",
+    "repo_intel": false,
+    "skill_count": 0
+  }
+]

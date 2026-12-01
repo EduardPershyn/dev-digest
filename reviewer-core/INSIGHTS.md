@@ -31,7 +31,10 @@ _None yet._
 
 ## Tool & Library Notes
 
-_None yet._
+- **2026-12-01** — `OpenRouterProvider`'s 90 s `timeout` does not bound a review: openai SDK 4.104
+  `fetchWithTimeout` clears its timer once the response headers arrive (seen: one request open > 9 min,
+  run done after 14.4 min). A real limit needs a deadline around the whole call; aborting stops
+  OpenRouter's billing only for `stream: true`, which we don't send. Ref: `reviewer-core/src/llm/openrouter.ts:54`
 
 ## Recurring Errors & Fixes
 

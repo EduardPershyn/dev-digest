@@ -104,6 +104,7 @@ const PACKAGES = {
   client: { cmd: 'pnpm', args: ['typecheck'] },
   'reviewer-core': { cmd: 'npm', args: ['run', 'typecheck'] },
   e2e: { cmd: 'npm', args: ['run', 'typecheck'] },
+  mcp: { cmd: 'npm', args: ['run', 'typecheck'] },
 };
 
 /** Which command checks apply to this change set. */

@@ -54,6 +54,14 @@ _None yet._
   `patch` on `src/config.ts` of seeded PR #482) moves it to the end of the list returned by
   `GET /pulls/:id/smart-diff` and the PR detail. Don't rely on file order after rewriting
   rows. Ref: `server/src/modules/reviews/repository/pull.repo.ts` (`getPrFiles`)
+- **2026-12-01** — In `PullsRepository.saveDetail` the `pull_requests` UPDATE must stay the first
+  statement, and every caller must go through `PullsStore.atomically`. Why: `pr_files` and
+  `pr_commits` have no unique key, so under READ COMMITTED a transaction alone still lets two
+  refreshes duplicate rows; the PR row lock serialises them. Ref: `server/src/modules/pulls/repository.ts`
+- **2026-12-01** — A cancelled run can turn into `done`: a single-pass review checks cancellation
+  only before its one model call, and `completeAgentRun` updates without a status guard (seen: cancelled
+  15:33, `done` with a review 15:37). Don't treat `cancelled` as final while the call is in flight.
+  Ref: `server/src/modules/reviews/repository/run.repo.ts`, `reviewer-core/src/review/run.ts:177`
 - **2026-11-25** — `pnpm db:seed` links skills only to agents that have no links yet, so an
   existing DB keeps its old skill links after the seeded skills change; relink by hand in the
   agent's Skills tab. Ref: `server/src/db/seed.ts:304`

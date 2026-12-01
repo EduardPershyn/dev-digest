@@ -6,8 +6,9 @@ import type {
   PrMeta,
   PrReviewComment,
 } from '@devdigest/shared';
-import { AppError, NotFoundError } from '../../platform/errors.js';
+import { AppError, ExternalServiceError, NotFoundError } from '../../platform/errors.js';
 import type { WarnLogger } from '../_shared/ports.js';
+import type { PullRecord } from '../_shared/records.js';
 import type { PullsStore } from './ports.js';
 import { deriveReviewStatus } from './status.js';
 import { latestReviewIdsPerAgent, summarizeFindings, type FindingRow } from './findings-summary.js';
@@ -133,30 +134,67 @@ export class PullsService {
     return rows.map((r) => {
       const review = latestReviewByPr.get(r.id);
       return {
-        id: r.id,
-        number: r.number,
-        title: r.title,
-        author: r.author,
-        branch: r.branch,
-        base: r.base,
-        head_sha: r.headSha,
-        additions: r.additions,
-        deletions: r.deletions,
-        files_count: r.filesCount,
-        status: deriveReviewStatus({
-          ghStatus: r.status,
-          lastReviewedSha: r.lastReviewedSha,
-          headSha: r.headSha,
-          updatedAt: r.updatedAt,
-          now,
-        }),
-        opened_at: r.openedAt?.toISOString() ?? null,
-        updated_at: r.updatedAt?.toISOString() ?? null,
+        ...toPrMeta(r, now),
         score: review ? review.score : null,
         cost_usd: costByPr.get(r.id) ?? null,
         findings: findingsByPr.get(r.id) ?? null,
       };
     });
+  }
+
+  /** M4 — one stored PR by its GitHub number. DB only: never calls GitHub. */
+  async byNumber(workspaceId: string, repoId: string, number: number): Promise<PrMeta> {
+    const repo = await this.store.getRepo(workspaceId, repoId);
+    if (!repo) throw new NotFoundError('Repo not found');
+    const pr = await this.store.getPullByNumber(workspaceId, repo.id, number);
+    if (!pr) throw new NotFoundError('Pull request not found');
+    return toPrMeta(pr, Date.now());
+  }
+
+  /**
+   * M4 — bring one PR up to date with GitHub (import it when missing). `detail`
+   * does not update `head_sha`, so a caller that needs the current head uses this.
+   * GitHub unavailable → the stored PR with `synced: false`, or 502 when there is
+   * none; GitHub says the PR does not exist → 404.
+   */
+  async syncOne(
+    workspaceId: string,
+    repoId: string,
+    number: number,
+  ): Promise<{ pull: PrMeta; synced: boolean }> {
+    const repo = await this.store.getRepo(workspaceId, repoId);
+    if (!repo) throw new NotFoundError('Repo not found');
+
+    let detail: PrDetail | null = null;
+    try {
+      const gh = await this.deps.github();
+      detail = await gh.getPullRequest({ owner: repo.owner, name: repo.name }, number);
+    } catch (err) {
+      if ((err as { status?: unknown })?.status === 404) {
+        throw new NotFoundError(`Pull request #${number} not found on GitHub`);
+      }
+      this.deps.log.warn({ err, number }, 'GitHub PR sync skipped (no token / offline)');
+    }
+
+    if (!detail) {
+      const stored = await this.store.getPullByNumber(workspaceId, repo.id, number);
+      if (!stored) {
+        throw new ExternalServiceError(
+          `GitHub is unavailable and pull request #${number} is not stored`,
+        );
+      }
+      return { pull: toPrMeta(stored, Date.now()), synced: false };
+    }
+
+    const fresh = detail;
+    const pull = await this.store.atomically(async (store) => {
+      await store.upsertFromGitHub(workspaceId, repo.id, fresh);
+      const imported = await store.getPullByNumber(workspaceId, repo.id, number);
+      if (!imported) throw new NotFoundError('Pull request not found');
+      await store.saveDetail(imported.id, fresh);
+      return (await store.getPull(workspaceId, imported.id)) ?? imported;
+    });
+    return { pull: toPrMeta(pull, Date.now()), synced: true };
   }
 
   /**
@@ -169,7 +207,7 @@ export class PullsService {
     try {
       const gh = await this.deps.github();
       const detail = await gh.getPullRequest({ owner: repo.owner, name: repo.name }, pr.number);
-      await this.store.saveDetail(pr.id, detail);
+      await this.store.atomically((store) => store.saveDetail(pr.id, detail));
       return { ...detail, id: pr.id };
     } catch (err) {
       this.deps.log.warn(
@@ -266,4 +304,29 @@ export class PullsService {
     if (!repo) throw new NotFoundError('Repo not found');
     return { pr, repo };
   }
+}
+
+/** The stored PR as the API shows it, without the list-only aggregates. */
+function toPrMeta(r: PullRecord, now: number): PrMeta {
+  return {
+    id: r.id,
+    number: r.number,
+    title: r.title,
+    author: r.author,
+    branch: r.branch,
+    base: r.base,
+    head_sha: r.headSha,
+    additions: r.additions,
+    deletions: r.deletions,
+    files_count: r.filesCount,
+    status: deriveReviewStatus({
+      ghStatus: r.status,
+      lastReviewedSha: r.lastReviewedSha,
+      headSha: r.headSha,
+      updatedAt: r.updatedAt,
+      now,
+    }),
+    opened_at: r.openedAt?.toISOString() ?? null,
+    updated_at: r.updatedAt?.toISOString() ?? null,
+  };
 }

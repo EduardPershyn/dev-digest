@@ -12,8 +12,14 @@ import type { PrCommitRecord, PrDiffStats, PullsStore } from './ports.js';
  * shows (latest scores, open findings, summed cost). Tenancy is enforced on the
  * repo/PR lookups that start every use case.
  */
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
 export class PullsRepository implements PullsStore {
-  constructor(private db: Db) {}
+  constructor(private db: Db | Tx) {}
+
+  atomically<T>(work: (store: PullsStore) => Promise<T>): Promise<T> {
+    return this.db.transaction((tx) => work(new PullsRepository(tx)));
+  }
 
   async getRepo(workspaceId: string, repoId: string): Promise<RepoRow | undefined> {
     const [repo] = await this.db
@@ -33,6 +39,24 @@ export class PullsRepository implements PullsStore {
       .select()
       .from(t.pullRequests)
       .where(and(eq(t.pullRequests.workspaceId, workspaceId), eq(t.pullRequests.id, prId)));
+    return pr;
+  }
+
+  async getPullByNumber(
+    workspaceId: string,
+    repoId: string,
+    number: number,
+  ): Promise<PullRow | undefined> {
+    const [pr] = await this.db
+      .select()
+      .from(t.pullRequests)
+      .where(
+        and(
+          eq(t.pullRequests.workspaceId, workspaceId),
+          eq(t.pullRequests.repoId, repoId),
+          eq(t.pullRequests.number, number),
+        ),
+      );
     return pr;
   }
 
@@ -128,6 +152,19 @@ export class PullsRepository implements PullsStore {
   }
 
   async saveDetail(prId: string, detail: PrDetail): Promise<void> {
+    // First, so its row lock makes concurrent refreshes of this PR wait for each other
+    // (pr_files and pr_commits have no unique key).
+    await this.db
+      .update(t.pullRequests)
+      .set({
+        body: detail.body ?? null,
+        // Diff stats aren't on GitHub's PR-list payload — backfill them from
+        // the detail fetch so the Pull Requests list shows real size/files.
+        additions: detail.additions,
+        deletions: detail.deletions,
+        filesCount: detail.files_count,
+      })
+      .where(eq(t.pullRequests.id, prId));
     await this.db.delete(t.prFiles).where(eq(t.prFiles.prId, prId));
     if (detail.files.length > 0) {
       await this.db.insert(t.prFiles).values(
@@ -152,17 +189,6 @@ export class PullsRepository implements PullsStore {
         })),
       );
     }
-    await this.db
-      .update(t.pullRequests)
-      .set({
-        body: detail.body ?? null,
-        // Diff stats aren't on GitHub's PR-list payload — backfill them from
-        // the detail fetch so the Pull Requests list shows real size/files.
-        additions: detail.additions,
-        deletions: detail.deletions,
-        filesCount: detail.files_count,
-      })
-      .where(eq(t.pullRequests.id, prId));
   }
 
   async listFiles(prId: string): Promise<PrFileRow[]> {

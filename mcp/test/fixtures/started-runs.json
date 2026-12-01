@@ -1,0 +1,11 @@
+{
+  "pr_id": "9c8d7e6f-aaaa-4bbb-8ccc-dddd00000003",
+  "runs": [
+    {
+      "run_id": "b5a4c3d2-0000-4111-8222-333344445501",
+      "agent_id": "3f0e9b1c-2c1d-4a55-9d1e-0a4a5f0f1a01",
+      "agent_name": "Security Reviewer"
+    }
+  ],
+  "reviews": []
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@devdigest/mcp",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "DevDigest MCP server — a local stdio process that lets an MCP client (Claude Code) list review agents, run one on a PR and read stored findings and conventions. Calls the DevDigest API; no DB, no secrets.",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "inspect": "./scripts/inspect.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "tsx": "^4.19.2",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

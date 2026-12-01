@@ -212,7 +212,8 @@ describe('repo checks', () => {
   test('command checks only for touched packages', () => {
     assert.deepEqual(planCommandChecks([modified('client/src/a.tsx', 'x')]).map((c) => c.name), ['typecheck:client']);
     assert.deepEqual(planCommandChecks([modified('reviewer-core/src/a.ts', 'x')]).map((c) => c.name), ['lint:arch', 'typecheck:server', 'typecheck:reviewer-core']);
-    assert.deepEqual(planCommandChecks([modified('docs/a.md', 'x'), modified('client/README.md', 'x')]), []);
+    assert.deepEqual(planCommandChecks([modified('mcp/src/a.ts', 'x')]).map((c) => [c.name, c.cwd, c.cmd, c.args]), [['typecheck:mcp', 'mcp', 'npm', ['run', 'typecheck']]]);
+    assert.deepEqual(planCommandChecks([modified('docs/a.md', 'x'), modified('client/README.md', 'x'), modified('mcp/README.md', 'x')]), []);
   });
   test('tsc and depcruise output parsing maps paths to the repo', () => {
     assert.deepEqual(parseTsc("../reviewer-core/src/x.ts(3,5): error TS2322: Type 'a' is not assignable.", 'server'),

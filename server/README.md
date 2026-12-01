@@ -65,11 +65,11 @@ Each module owns its routes (`modules/<name>/routes.ts`). Grouped by domain:
 flowchart TB
   subgraph Repos_PRs["Repos & PRs"]
     repos["repos<br/>/repos"]
-    pulls["pulls<br/>/pulls/:id · /pulls/:id/comments"]
+    pulls["pulls<br/>/pulls/:id · /pulls/:id/comments<br/>/repos/:id/pulls/:number · …/sync (M4)"]
     polling["polling<br/>/repos/:id/poll"]
   end
   subgraph Review["Review & runs"]
-    reviews["reviews<br/>/pulls/:id/review · /reviews · /findings/:id/(accept|dismiss)<br/>/runs/:id/(events|trace)"]
+    reviews["reviews<br/>/pulls/:id/review · /reviews · /findings/:id/(accept|dismiss)<br/>/runs/:id (M4) · /runs/:id/(events|trace)"]
     intent["intent (M3)<br/>/pulls/:id/intent · /intent/classify"]
     smartDiff["smart-diff (M3)<br/>/pulls/:id/smart-diff"]
   end
@@ -161,6 +161,18 @@ renders `null` as `—`.
   spend); `null` when no run has cost data. Runs from one `POST /pulls/:id/review` still
   share `agent_runs.batch_id`, but the total does not use it.
   Spec: `../specs/M1-cost-badge.md`.
+
+## Routes for the MCP server (M4)
+
+Used by `../mcp/`; workspace-scoped (404 otherwise). Spec: `../specs/M4-mcp-server.md`.
+
+- `GET /runs/:id` → `RunResult`: the `RunSummary` fields, `pr_id` and `review` (the stored
+  `kind: 'review'` review with its findings, `null` when the run stored none).
+- `GET /repos/:id/pulls/:number` → `PrMeta` from the DB only, no GitHub call; 404 if not stored.
+- `POST /repos/:id/pulls/:number/sync` → `{ pull: PrMeta, synced }`. Fetches that PR and stores it
+  (imports it when missing, moves `head_sha`, which `GET /pulls/:id` does not). GitHub
+  unavailable: the stored PR with `synced: false`, or 502 when there is none. GitHub 404 → 404.
+- Every PR refresh runs in `PullsStore.atomically`, so concurrent ones never duplicate files.
 
 ## Skills (M2)
 

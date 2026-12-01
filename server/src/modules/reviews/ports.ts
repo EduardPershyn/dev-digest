@@ -57,6 +57,9 @@ export interface ActiveRun {
   ran_at: string | null;
 }
 
+/** M4 — one run row as the API shows it, plus the PR it belongs to. */
+export type RunWithPr = RunSummary & { pr_id: string | null };
+
 /** Persistence of reviews, findings and the agent_runs/run_traces observability rows. */
 export interface ReviewStore {
   // PR lookup (workspace-scoped)
@@ -67,6 +70,11 @@ export interface ReviewStore {
   insertReview(values: NewReview): Promise<ReviewRecord>;
   insertFindings(reviewId: string, findings: Finding[]): Promise<FindingRecord[]>;
   reviewsForPull(prId: string): Promise<{ review: ReviewRecord; findings: FindingRecord[] }[]>;
+  /** M4 — the `kind: 'review'` review a run stored (newest if several), in the workspace. */
+  reviewForRun(
+    workspaceId: string,
+    runId: string,
+  ): Promise<{ review: ReviewRecord; findings: FindingRecord[] } | undefined>;
   getReview(reviewId: string): Promise<ReviewRecord | undefined>;
   deleteReview(workspaceId: string, reviewId: string): Promise<boolean>;
   getFinding(findingId: string): Promise<FindingRecord | undefined>;
@@ -78,6 +86,8 @@ export interface ReviewStore {
   // runs + traces
   activeRunsForPull(workspaceId: string, prId: string): Promise<ActiveRun[]>;
   listRunsForPull(workspaceId: string, prId: string): Promise<RunSummary[]>;
+  /** M4 — one run by id (tenancy-scoped). */
+  getRun(workspaceId: string, runId: string): Promise<RunWithPr | undefined>;
   deleteAgentRun(workspaceId: string, runId: string): Promise<boolean>;
   cancelRunIfRunning(runId: string): Promise<boolean>;
   reapStaleRunningRuns(): Promise<number>;
