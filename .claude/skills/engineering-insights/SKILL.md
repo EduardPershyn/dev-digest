@@ -31,7 +31,9 @@ No session notes or task logs: the git log and the spec already record what was 
    `e2e/**` → their own file. Findings spanning more than one module, or about `scripts/`,
    `docs/`, `.github/`, `.claude/` or `docker-compose.yml` → root `INSIGHTS.md`.
 3. **Dedupe.** Read the file first. If the finding is already there, add nothing. If it
-   corrects or extends an entry, edit that entry in place. Git keeps the history.
+   corrects or extends an entry, edit that entry in place. If it proves an entry wrong, delete
+   it. Git keeps the history. Single entries need no approval, also inside `implement-spec`;
+   pruning (below) does.
 4. **Write** one bullet of at most 5 lines (the files wrap at ~95 columns) at the end of its
    section (replacing `_None yet._`), with today's date and real names (file, function,
    command, error text). Wrap with a two-space indent:

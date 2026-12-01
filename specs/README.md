@@ -3,42 +3,49 @@
 Specs for features that touch more than one package (most roadmap milestones do).
 A spec that touches a single package goes in `<package>/specs/`.
 
+Template: [TEMPLATE.md](TEMPLATE.md). `plan-spec` writes a spec, `implement-spec` carries it out;
+the whole flow is in `.claude/agents/README.md`.
+
 ## Naming
 `M<n>-<slug>.md` for roadmap milestones (e.g. `M1-cost-badge.md`), `<slug>.md` otherwise.
 
-## Status legend
-`draft` → `accepted` (set by the user) → `in-progress` (set when work starts) → `done` (set by
-the main session when the review passes, here and in the Index), or `dropped`. What stays true
-moves into the relevant README or `docs/`: the `reviewer` does that after a review with no
-blocking findings. The spec remains as the historical record.
+## Statuses
+`draft` → `in-progress` (the owner said implement) → `done` (nothing blocks), or `dropped`.
+`implement-spec` sets the status here and in the Index. A `done` spec found broken goes back to
+`in-progress` with the problem in Open findings. What stays true moves into the relevant README or
+`docs/`; the spec remains as the historical record.
 
 ## Rules
-Who does each step: `.claude/agents/README.md`.
-1. The plan is the spec's `## Steps` section. There are no separate plan files
-   (older `plans/` folders are history).
-2. At most 8 steps. A bigger feature gets split into two specs.
+1. Requirements are `R1…Rn`, close to the owner's words. Each one is in a criterion's
+   `(covers …)` or has an Out entry with a reason: `- Out: R3 — <reason>`.
+2. The plan is the spec's Steps section: at most 8 steps, no separate plan files. A bigger
+   feature gets split into two specs.
 3. The spec describes the target, not the history. Fixes found in review change code, not the
-   spec; a real scope change edits the affected steps in place.
-4. Every step except "Update insights" has a `Check`. Each `Check` runs behaviour (a test, typecheck, `lint:arch`, a script, `curl` on the dev
+   steps; a real scope change goes through `plan-spec` and edits the affected steps in place.
+4. Each `Check` runs behaviour (a test, typecheck, `lint:arch`, a script, `curl` on the dev
    server) and passes or fails. Use `grep -F` for literal text. No Check that a later step
    in the same spec will break.
-5. Open questions go to the user in one batch before `accepted`. An unconfirmed choice
-   stays marked **[P]** (proposal).
-6. The last step updates the nearest `INSIGHTS.md`. Result docs are not a step; the
-   `reviewer` updates them, and also ticks criteria that docs meet. Mark a criterion only a
-   person can meet (demo video, PR description) *(manual)*: it never blocks a review.
-7. After 2 review rounds that still find blocking issues, stop and ask the user.
-8. Acceptance-criteria boxes are ticked only by the `reviewer`, for criteria it verified as
-   met. A Files entry left unchanged is fine when its criteria are met.
-
-Specs written before 2026-11-29 (M1–M3, `pr-list-findings`, `pr-self-review`) used an older
-agent flow: separate `plans/` files and agents that no longer exist (planner, test-writer,
-plan-verifier, architecture-reviewer, doc-writer). They are marked as old and may disagree
-with these rules; don't rewrite them to match. To continue an unfinished one, add a
-`## Steps` section for the open work only. A criterion that names a removed agent counts
-as *(manual)*.
+5. Criteria are `- AC-1 <result> (covers R1, R2) — <command>`, without checkboxes. *(manual)* marks
+   one only a person can meet (demo video, PR description); it never blocks a review.
+6. Open questions go to the owner in one batch before work starts. An unconfirmed choice is
+   marked **[P]** (proposal); saying implement accepts it.
+7. Result docs and `INSIGHTS.md` are not steps; `implement-spec` updates them once nothing blocks.
+8. Open findings is the to-do list for sending work back:
+   `- [ ] F<round>.<n> <kind>: <what is not met> — <location>`. `[x]` is fixed. `[-]` is rejected
+   with a written reason, allowed for a finding about the code, never for a missing or unmet
+   requirement. Round 0 is for a reopened spec, or a non-blocking finding the owner wants fixed.
+   At `done` the section is reset to its `[-]` items, or `None.`
+9. After 2 review rounds that still find blocking issues, stop and ask the owner.
 
 ## Index
+| Spec | Status | Packages |
+|------|--------|----------|
+| [agent-flow](agent-flow.md) | in-progress | .claude, specs (tooling) |
+
+## Old specs (history)
+Written before 2026-12-01, in older formats with `plans/` folders and agents that no longer exist.
+They may disagree with the rules above; don't rewrite them.
+
 | Spec | Status | Packages |
 |------|--------|----------|
 | [M1-cost-badge](M1-cost-badge.md) | done | server, client |
@@ -48,28 +55,3 @@ as *(manual)*.
 | [M2-conventions](M2-conventions.md) | in-progress | server, client, docs |
 | [M3-intent-layer](M3-intent-layer.md) | draft | server, reviewer-core, client, e2e |
 | [M3-smart-diff](M3-smart-diff.md) | in-progress | server, client |
-
-## Template
-```markdown
-# <Title>
-- **Status:** draft
-- **Milestone:** M<n> · **Packages:** server, client, …
-- **Owner:** <name> · **Branch:** `<branch>`
-
-## Problem
-## Scope / Non-goals
-## Design (contracts, routes, DB tables, UI)
-## Acceptance criteria
-- [ ] AC-1 <observable result> — `<command>` | <what to inspect>
-## Steps
-### 1 [ ] <imperative title>
-- Files: `<path>` (new | change)
-- Skills: <names; `.claude/skills/pr-self-review/routing.json` maps paths to skills>
-- Do: <1–3 lines: names, signatures, data shapes>
-- Check: `<command, with the package dir>`
-
-### n [ ] Update insights
-- Do: the nearest `INSIGHTS.md` (`engineering-insights` skill).
-## Open questions
-- <question for the user; mark (blocking) if acceptance depends on it>
-```
