@@ -23,22 +23,22 @@ Node ≥22 · pnpm ≥10 · TypeScript 5.9 · Fastify 5 · Drizzle 0.45 · Postg
 ## Gotchas
 - `server/` and `client/` use **pnpm**; `reviewer-core/` and `e2e/` use **npm** (package-lock.json).
 - Packages share code via tsconfig path aliases, not published packages.
-- `@devdigest/shared` exists TWICE: `server/src/vendor/shared` (also what reviewer-core
-  resolves to) and `client/src/vendor/shared`. They have already diverged — a contract
-  change must update both.
+- `@devdigest/shared` exists TWICE, already diverged: `server/src/vendor/shared` (reviewer-core
+  uses it too) and `client/src/vendor/shared`. A contract change must update both.
 - Migrations are not applied on boot: `cd server && pnpm db:migrate`.
 - `docker compose down -v` deletes the dev DB volume with every imported repo and review.
+- **Never commit, merge or push until the owner asks in the current message.** Creating a feature
+  branch and `git add` are fine. Subagents run read-only git only.
 
 ## Read when
 - Changing how packages talk to each other or the review flow → `docs/architecture.md`
 - Any backend code in `server/` or `reviewer-core/` → `onion-architecture` skill (layering rules)
 - Adding/changing an API route, env var, or what goes into the review prompt → `server/README.md`
 - Adding any test or touching `.github/workflows/` → `TESTING.md`
-- Starting a milestone feature → `specs/README.md`, then the module's `specs/`
 - Before working in a module → that module's `INSIGHTS.md` (here: cross-module lessons)
 - Editing the built-in reviewer prompts → `docs/agent-prompts/README.md`
-- Planning or implementing a spec, reviewing it, or delegating to a subagent →
-  `.claude/agents/README.md` (flow per spec; planning stays in the main session)
+- Starting a feature → `specs/README.md`, the module's `specs/`, `plan-spec` skill; implementing
+  a spec → `implement-spec` skill, new session; the whole flow → `.claude/agents/README.md`
 - User asks whether a branch is ready to merge → `/pr-self-review` (manual only; adding a skill
   means adding it to `.claude/skills/pr-self-review/routing.json`)
 - You confirmed something non-obvious, or are wrapping up a task → `engineering-insights`

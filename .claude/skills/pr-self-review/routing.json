@@ -89,6 +89,8 @@
     },
     "mermaid-diagram": { "review": false, "reason": "authoring skill: writes diagrams, does not review code" },
     "engineering-insights": { "review": false, "reason": "authoring skill: writes INSIGHTS.md entries" },
+    "plan-spec": { "review": false, "reason": "workflow skill: writes specs" },
+    "implement-spec": { "review": false, "reason": "workflow skill: carries out specs" },
     "pr-self-review": { "review": false, "reason": "this skill" }
   }
 }

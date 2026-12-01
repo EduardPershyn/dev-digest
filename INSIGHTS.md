@@ -24,11 +24,11 @@ skill's `PRUNE.md`. No session notes. Entry format:
 
 ## What Doesn't Work
 
-- **2026-11-29** — A 7-agent suite (planner, test-writer, plan-verifier, architecture-reviewer,
-  doc-writer…) with regex guard hooks cost too much: every agent started cold and re-read the
-  same files, plans ran 370–710 lines, and the planner hit its turn limit in M3. Now 3 agents,
-  planning as spec `## Steps`, `.claude/settings.json` instead of hooks.
-  Ref: `.claude/agents/README.md`, `specs/README.md` (Rules)
+- **2026-11-29** — A 7-agent suite with regex guard hooks cost too much: every agent started cold
+  and re-read the same files, and plans ran 370–710 lines. The 3-agent version (until 2026-12-01)
+  lost decisions in handovers, and its reviewer edited what it judged. Now two flow skills and one
+  read-only `reviewer`; git writes ask via `permissions.ask`, not hooks. Don't add agents back.
+  Ref: `.claude/agents/README.md`, `specs/agent-flow.md`
 
 ## Codebase Patterns
 
@@ -52,6 +52,11 @@ skill's `PRUNE.md`. No session notes. Entry format:
   agent: it is ignored when the parent runs in auto / acceptEdits / bypassPermissions. Leave
   `Agent` out of `tools` so it can't spawn agents. Bash can still write files; that is accepted
   (no guard hooks since 2026-11-29). Ref: https://code.claude.com/docs/en/sub-agents
+- **2026-12-01** — Test a `permissions.ask` rule without a person: `claude -p --permission-mode auto
+  --output-format json "<run these commands>"` denies what would prompt, listed in
+  `.permission_denials`; use `--dry-run` forms. `Bash(git merge *)` does not match `git merge-base`.
+  `claude -p --agent reviewer` loads an edited agent without restarting your session.
+  Ref: `.claude/settings.json`
 
 ## Recurring Errors & Fixes
 

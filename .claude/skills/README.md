@@ -3,27 +3,34 @@
 Reusable AI skills that provide specialized knowledge and workflows. They live in `.claude/skills/` and are shared with the team via version control.
 
 **When a skill applies:** [`pr-self-review/routing.json`](pr-self-review/routing.json) is the one
-path → skill map. Spec steps, the `implementer`, the `reviewer` and `/pr-self-review` all use it,
-so a new skill gets an entry there.
+path → skill map. `plan-spec`, `implement-spec`, the `reviewer` and `/pr-self-review` all use
+it, so a new skill gets an entry there. "Load when" below is the same in words.
 
 ## Catalog
 
-| Skill | Scope | Description |
-|-------|-------|-------------|
-| [onion-architecture](onion-architecture/SKILL.md) | Backend | Onion layering for server/ + reviewer-core: rings, ports/adapters, `pnpm lint:arch` |
-| [fastify-best-practices](fastify-best-practices/SKILL.md) | Backend | Fastify routes, plugins, JSON-schema validation, error handling |
-| [drizzle-orm-patterns](drizzle-orm-patterns/SKILL.md) | Backend | Drizzle schema, queries, relations, transactions, migrations |
-| [postgresql-table-design](postgresql-table-design/SKILL.md) | Backend | Postgres schema design, data types, indexing, constraints |
-| [next-best-practices](next-best-practices/SKILL.md) | Frontend | Next.js App Router, RSC boundaries, data fetching, optimization |
-| [react-best-practices](react-best-practices/SKILL.md) | Frontend | React anti-patterns, state management, hooks rules |
-| [frontend-ui-architecture](frontend-ui-architecture/SKILL.md) | Frontend | Where code lives in React 19 + Next.js App Router: structure, components, logic layering, server/client boundaries, data access (v1.0.0) |
-| [react-testing-library](react-testing-library/SKILL.md) | Frontend | General-purpose React Testing Library guide with Vitest |
-| [zod](zod/SKILL.md) | Full-stack | Zod schema validation, parsing, error handling, type inference |
-| [typescript-expert](typescript-expert/SKILL.md) | Full-stack | Type-level programming, performance, tooling, migrations |
-| [security](security/SKILL.md) | Full-stack | OWASP Top 10:2025, auth, injection, uploads, secrets |
-| [mermaid-diagram](mermaid-diagram/SKILL.md) | Shared | Mermaid diagrams in markdown (flowcharts, sequence, ERD, …) |
-| [engineering-insights](engineering-insights/SKILL.md) | Shared | Append confirmed, non-obvious findings to the module's `INSIGHTS.md` |
-| [pr-self-review](pr-self-review/SKILL.md) | Shared | Manual `/pr-self-review`: routes the branch diff to the matching skills (`routing.json`), runs repo checks, verdict READY TO MERGE / NOT READY |
+| Skill | Scope | Description | Load when |
+|-------|-------|-------------|-----------|
+| [plan-spec](plan-spec/SKILL.md) | Flow | Writes one spec from the owner's brief, maps every requirement, stops | The owner asks to plan or spec something, or to change a spec's scope |
+| [implement-spec](implement-spec/SKILL.md) | Flow | Carries out a spec: code, checks, review, fixes, result docs | The owner says to implement, continue or fix a spec; new session |
+| [onion-architecture](onion-architecture/SKILL.md) | Backend | Onion layering for server/ + reviewer-core: rings, ports/adapters, `pnpm lint:arch` | Adding, moving or reviewing code in `server/src` or `reviewer-core/src`; `lint:arch` fails |
+| [fastify-best-practices](fastify-best-practices/SKILL.md) | Backend | Fastify routes, plugins, JSON-schema validation, error handling | Routes, plugins, hooks, `app.ts`, `server/src/platform/` |
+| [drizzle-orm-patterns](drizzle-orm-patterns/SKILL.md) | Backend | Drizzle schema, queries, relations, transactions, migrations | `server/src/db/`, repositories, queries, transactions, migrations |
+| [postgresql-table-design](postgresql-table-design/SKILL.md) | Backend | Postgres schema design, data types, indexing, constraints | Designing or changing a table, index or migration |
+| [next-best-practices](next-best-practices/SKILL.md) | Frontend | Next.js App Router, RSC boundaries, data fetching, optimization | `client/src/app/`, RSC boundaries, route files, Next config |
+| [react-best-practices](react-best-practices/SKILL.md) | Frontend | React anti-patterns, state management, hooks rules | Components, hooks and state in `client/` |
+| [frontend-ui-architecture](frontend-ui-architecture/SKILL.md) | Frontend | Where code lives in React 19 + Next.js App Router: structure, components, logic layering, server/client boundaries, data access (v1.0.0) | Deciding where client code belongs; reviewing client structure |
+| [react-testing-library](react-testing-library/SKILL.md) | Frontend | General-purpose React Testing Library guide with Vitest | Writing or changing client tests |
+| [zod](zod/SKILL.md) | Full-stack | Zod schema validation, parsing, error handling, type inference | Contracts in `vendor/shared`, any schema |
+| [typescript-expert](typescript-expert/SKILL.md) | Full-stack | Type-level programming, performance, tooling, migrations | `tsconfig`, type-level problems, `as any`, `@ts-…` |
+| [security](security/SKILL.md) | Full-stack | OWASP Top 10:2025, auth, injection, uploads, secrets | Routes, adapters, scripts, workflows, env, untrusted input, process spawning |
+| [mermaid-diagram](mermaid-diagram/SKILL.md) | Shared | Mermaid diagrams in markdown (flowcharts, sequence, ERD, …) | Drawing a diagram in docs or specs |
+| [engineering-insights](engineering-insights/SKILL.md) | Shared | Append confirmed, non-obvious findings to the module's `INSIGHTS.md` | After a confirmed finding, at the end of a code task, at a milestone's end, "wrap up" |
+| [pr-self-review](pr-self-review/SKILL.md) | Shared | Manual `/pr-self-review`: routes the branch diff to the matching skills (`routing.json`), runs repo checks, verdict READY TO MERGE / NOT READY | The owner types `/pr-self-review` |
+
+### Notes on vendored skills
+
+- **security**: its examples assume Express, MongoDB and JWT; none is installed. Take the rule, apply it to Fastify and Drizzle.
+- **react-testing-library**: it assumes `user-event` and MSW; neither is installed. Use `fireEvent` and a mocked `fetch`, as the existing client tests do.
 
 ## What Are Skills?
 
