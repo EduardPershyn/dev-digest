@@ -1,0 +1,13 @@
+[
+  {
+    "id": "7a1b2c3d-1111-4222-8333-444455556601",
+    "workspace_id": "00000000-0000-4000-8000-000000000001",
+    "owner": "Acme",
+    "name": "Payments-API",
+    "full_name": "Acme/Payments-API",
+    "default_branch": "main",
+    "clone_path": null,
+    "last_polled_at": null,
+    "created_by": null
+  }
+]

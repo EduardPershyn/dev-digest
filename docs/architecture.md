@@ -1,6 +1,6 @@
 # Architecture
 
-System-level view of DevDigest: how the four packages fit together and how a
+System-level view of DevDigest: how the packages fit together and how a
 review flows end to end. The root README links here.
 
 ```mermaid
@@ -11,7 +11,10 @@ flowchart LR
     PG[("Postgres<br/>pgvector")]
     WEB -->|"REST /repos /pulls /agents /runs …"| API
     API --> PG
+    MCP["mcp/<br/>MCP server · stdio"]
+    MCP -->|"REST, loopback only"| API
   end
+  CC["Claude Code"] -->|"5 tools"| MCP
 
   CLONE["git clone (add repo)"] --> INDEX["repo-intel<br/>index symbols + import graph<br/>→ repo map"]
   API --> CLONE
@@ -40,9 +43,14 @@ body, linked same-repo GitHub docs, changed paths + hunk headers) and passes it 
 `reviewer-core`, which adds a `## PR intent (derived)` prompt section and hides or
 collapses out-of-scope findings after grounding (`../specs/M3-intent-layer.md`).
 
+Since M4, `mcp/` lets an MCP client start and read reviews: a separate stdio process that only
+calls the API (no DB, no secrets, no `@devdigest/shared` import). Its fixtures are checked against
+the contracts by `server/test/mcp-fixtures.test.ts`.
+
 Each package has its own README with deeper diagrams:
 [`client`](../client/README.md) (UI route map) ·
 [`server`](../server/README.md) (API map) ·
 [`reviewer-core`](../reviewer-core/README.md) (review pipeline) ·
+[`mcp`](../mcp/README.md) (tools, connecting Claude Code) ·
 [`e2e`](../e2e/README.md).
 

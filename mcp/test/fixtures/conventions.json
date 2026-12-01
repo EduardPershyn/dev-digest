@@ -1,0 +1,65 @@
+{
+  "candidates": [
+    {
+      "id": "d1",
+      "rule": "Pending rule",
+      "evidence_path": "src/app.ts",
+      "evidence_snippet": "code",
+      "confidence": 0.9,
+      "accepted": false,
+      "status": "pending",
+      "category": "style",
+      "evidence_start_line": 1,
+      "evidence_end_line": 2,
+      "evidence_url": null,
+      "created_at": "2026-06-01T00:00:00.000Z",
+      "updated_at": "2026-06-01T00:00:00.000Z"
+    },
+    {
+      "id": "d2",
+      "rule": "Use relative imports ending in .js",
+      "evidence_path": "src/app.ts",
+      "evidence_snippet": "code",
+      "confidence": 0.9,
+      "accepted": true,
+      "status": "accepted",
+      "category": "imports",
+      "evidence_start_line": 3,
+      "evidence_end_line": 5,
+      "evidence_url": null,
+      "created_at": "2026-06-01T00:00:00.000Z",
+      "updated_at": "2026-06-01T00:00:00.000Z"
+    },
+    {
+      "id": "d3",
+      "rule": "No default exports",
+      "evidence_path": "src/app.ts",
+      "evidence_snippet": "code",
+      "confidence": 0.9,
+      "accepted": true,
+      "status": "accepted",
+      "category": null,
+      "evidence_start_line": null,
+      "evidence_end_line": null,
+      "evidence_url": null,
+      "created_at": "2026-06-01T00:00:00.000Z",
+      "updated_at": "2026-06-01T00:00:00.000Z"
+    },
+    {
+      "id": "d4",
+      "rule": "Rejected rule",
+      "evidence_path": "src/app.ts",
+      "evidence_snippet": "code",
+      "confidence": 0.9,
+      "accepted": false,
+      "status": "rejected",
+      "category": "style",
+      "evidence_start_line": 1,
+      "evidence_end_line": 2,
+      "evidence_url": null,
+      "created_at": "2026-06-01T00:00:00.000Z",
+      "updated_at": "2026-06-01T00:00:00.000Z"
+    }
+  ],
+  "last_scan_at": "2026-06-01T00:00:00.000Z"
+}

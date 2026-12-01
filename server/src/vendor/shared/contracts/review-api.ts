@@ -7,6 +7,7 @@ import {
   IntentSource,
   SmartDiff,
 } from './brief.js';
+import { RunSummary } from './trace.js';
 
 /**
  * A2 — Review-Core API surface contracts. These extend the core
@@ -42,6 +43,17 @@ export const ReviewRecord = z.object({
   findings: z.array(FindingRecord),
 });
 export type ReviewRecord = z.infer<typeof ReviewRecord>;
+
+/**
+ * M4 — one run with the review it stored (`GET /runs/:id`). `review` is null
+ * while the run is in flight and when it failed, was cancelled or stored none.
+ */
+export const RunResult = RunSummary.extend({
+  /** Null once the PR row is gone (`agent_runs.pr_id` is ON DELETE SET NULL). */
+  pr_id: z.string().nullable(),
+  review: ReviewRecord.nullable(),
+});
+export type RunResult = z.infer<typeof RunResult>;
 
 /**
  * Response of `POST /pulls/:id/review`. Each requested agent produces a run that

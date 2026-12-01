@@ -21,12 +21,20 @@ export interface PrCommitRecord {
 }
 
 export interface PullsStore {
+  /** Unit of work: every write made through the given store commits or rolls back together. */
+  atomically<T>(work: (store: PullsStore) => Promise<T>): Promise<T>;
   /** Repo in the workspace (tenancy-scoped). */
   getRepo(workspaceId: string, repoId: string): Promise<RepoRecord | undefined>;
   /** Repo by id (the caller already scoped the PR that points at it). */
   getRepoById(repoId: string): Promise<RepoRecord | undefined>;
   /** PR in the workspace (tenancy-scoped). */
   getPull(workspaceId: string, prId: string): Promise<PullRecord | undefined>;
+  /** PR of a repo by its GitHub number (tenancy-scoped). */
+  getPullByNumber(
+    workspaceId: string,
+    repoId: string,
+    number: number,
+  ): Promise<PullRecord | undefined>;
   /** Idempotent import of one GitHub PR (unique repo_id + number). */
   upsertFromGitHub(workspaceId: string, repoId: string, pr: PrMeta): Promise<void>;
   listByRepo(repoId: string): Promise<PullRecord[]>;
@@ -39,7 +47,10 @@ export interface PullsStore {
   openFindingsForReviews(reviewIds: string[]): Promise<(FindingRow & { reviewId: string })[]>;
   /** Summed run cost per PR (null when no run of the PR has cost data). */
   costByPr(workspaceId: string, prIds: string[]): Promise<{ prId: string | null; costUsd: number | null }[]>;
-  /** Persist a fresh GitHub detail: replace files + commits, update body + diff stats. */
+  /**
+   * Persist a fresh GitHub detail: replace files + commits, update body + diff stats.
+   * Several writes: call it inside `atomically`.
+   */
   saveDetail(prId: string, detail: PrDetail): Promise<void>;
   listFiles(prId: string): Promise<PrFileRecord[]>;
   listCommits(prId: string): Promise<PrCommitRecord[]>;

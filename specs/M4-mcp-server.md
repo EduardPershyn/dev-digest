@@ -1,5 +1,5 @@
 # DevDigest MCP server
-- **Status:** draft
+- **Status:** done
 - **Milestone:** M4 · **Packages:** mcp (new), server (+ both `@devdigest/shared` copies)
 - **Owner:** Eduard Pershyn · **Branch:** `feat/m4-mcp-server`
 
@@ -109,7 +109,7 @@ run is mentioned in `note`.
   `head_sha`. GitHub unavailable: stored PR → `synced: false`; not stored → 502. GitHub 404 → 404.
 
 ## Steps
-### 1 [ ] Add the run-by-id route
+### 1 [x] Add the run-by-id route
 - Files: `server/src/vendor/shared/contracts/review-api.ts`, `client/src/vendor/shared/contracts/review-api.ts`,
   `server/src/modules/reviews/{routes,service,ports,repository}.ts`, `…/reviews/repository/{run,review}.repo.ts` (change),
   `server/test/mcp-routes.it.test.ts` (new)
@@ -119,7 +119,7 @@ run is mentioned in `note`.
   /pulls/:id/review` with another workspace's PR or agent is a 404 and creates no run.
 - Check: `cd server && pnpm exec vitest run mcp-routes.it && pnpm typecheck && pnpm lint:arch && cd ../client && pnpm typecheck`
 
-### 2 [ ] Add PR lookup and sync routes
+### 2 [x] Add PR lookup and sync routes
 - Files: `server/src/modules/pulls/{routes,service,ports,repository}.ts` (change), `server/test/mcp-routes.it.test.ts` (change)
 - Skills: onion-architecture, fastify-best-practices, drizzle-orm-patterns, security
 - Do: `PullsStore.getPullByNumber(workspaceId, repoId, number)`; `PullsService.byNumber` and
@@ -127,7 +127,7 @@ run is mentioned in `note`.
   missing PR and moves `head_sha`; each GitHub failure case above.
 - Check: `cd server && pnpm exec vitest run mcp-routes.it && pnpm typecheck && pnpm lint:arch`
 
-### 3 [ ] Create the mcp package and API client
+### 3 [x] Create the mcp package and API client
 - Files: `mcp/{package.json,package-lock.json,tsconfig.json,vitest.config.ts}`, `mcp/src/{api,errors}.ts`,
   `mcp/test/{api.test.ts,fixtures/*.json}`, `server/test/mcp-fixtures.test.ts` (new)
 - Skills: zod, security, typescript-expert
@@ -136,7 +136,7 @@ run is mentioned in `note`.
   runs, run result, conventions.
 - Check: `cd mcp && npm test && npm run typecheck && cd ../server && pnpm exec vitest run mcp-fixtures`
 
-### 4 [ ] Add the read tools and stdio entry
+### 4 [x] Add the read tools and stdio entry
 - Files: `mcp/src/{index,server,result}.ts`, `mcp/src/tools/{list-agents,get-findings,get-conventions,get-blast-radius}.ts`,
   `mcp/test/{tools,stdio}.test.ts` (new)
 - Skills: zod, typescript-expert
@@ -147,7 +147,7 @@ run is mentioned in `note`.
   PR and agent errors name a next step. `stdio.test.ts` spawns the real command and checks stdout is MCP only.
 - Check: `cd mcp && npm test && npm run typecheck`
 
-### 5 [ ] Add run_agent_on_pr
+### 5 [x] Add run_agent_on_pr
 - Files: `mcp/src/tools/run-agent-on-pr.ts`, `mcp/test/run-agent-on-pr.test.ts` (new), `mcp/src/server.ts` (change)
 - Skills: zod, typescript-expert
 - Do: the flow above; inject clock and poll interval. Tests: done, joined run, failed, cancelled, no
@@ -157,7 +157,7 @@ run is mentioned in `note`.
   `run_agent_on_pr`'s description; tool list plus instructions ≤ 8,000 characters.
 - Check: `cd mcp && npm test && npm run typecheck`
 
-### 6 [ ] Wire launch, Inspector, CI and the repo map
+### 6 [x] Wire launch, Inspector, CI and the repo map
 - Files: `.mcp.json`, `mcp/scripts/inspect.sh`, `.github/workflows/mcp.yml`,
   `mcp/{CLAUDE.md,README.md,INSIGHTS.md,docs/README.md,specs/README.md}` (new), `mcp/package.json`,
   `mcp/test/stdio.test.ts`, `CLAUDE.md`, `TESTING.md`, `.github/workflows/server-unit.yml`,
@@ -219,4 +219,5 @@ None.
 - `mcp` in the module list of the `engineering-insights` skill (flow frozen until M4 is done).
 
 ## Open findings
-None.
+- [-] F1.3 scope: test helper not in Files — `mcp/test/fake-api.ts`. Rejected: test-only, shared by the two
+  tool test files instead of copied into both; no dependency, route, contract or runtime code.

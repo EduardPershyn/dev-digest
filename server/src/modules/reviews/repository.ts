@@ -21,7 +21,7 @@ export type ReviewRow = typeof t.reviews.$inferSelect;
 import * as reviewRepo from './repository/review.repo.js';
 import * as runRepo from './repository/run.repo.js';
 import * as pullRepo from './repository/pull.repo.js';
-import type { ReviewStore } from './ports.js';
+import type { ReviewStore, RunWithPr } from './ports.js';
 
 export class ReviewRepository implements ReviewStore {
   constructor(private db: Db) {}
@@ -65,6 +65,14 @@ export class ReviewRepository implements ReviewStore {
     return reviewRepo.reviewsForPull(this.db, prId);
   }
 
+  /** M4 — the `kind: 'review'` review a run stored, with its findings. Workspace-scoped. */
+  reviewForRun(
+    workspaceId: string,
+    runId: string,
+  ): Promise<{ review: ReviewRow; findings: FindingRow[] } | undefined> {
+    return reviewRepo.reviewForRun(this.db, workspaceId, runId);
+  }
+
   getReview(reviewId: string): Promise<ReviewRow | undefined> {
     return reviewRepo.getReview(this.db, reviewId);
   }
@@ -81,6 +89,11 @@ export class ReviewRepository implements ReviewStore {
   /** All runs for a PR (any status), newest first — the PR run history. */
   listRunsForPull(workspaceId: string, prId: string): Promise<RunSummary[]> {
     return runRepo.listRunsForPull(this.db, workspaceId, prId);
+  }
+
+  /** M4 — one run by id (any status). Workspace-scoped. */
+  getRun(workspaceId: string, runId: string): Promise<RunWithPr | undefined> {
+    return runRepo.getRun(this.db, workspaceId, runId);
   }
 
   /** Delete one agent run (+ its trace via FK cascade). Workspace-scoped. */

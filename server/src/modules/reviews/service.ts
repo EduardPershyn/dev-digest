@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { FindingActionKind, RunEventKind, RunTrace } from '@devdigest/shared';
 import { AppError, NotFoundError } from '../../platform/errors.js';
 import type { AgentRecord } from '../_shared/records.js';
-import type { AgentDirectory, ReviewStore } from './ports.js';
+import type { AgentDirectory, ReviewStore, RunWithPr } from './ports.js';
 import { type ReviewDto, type ReviewDtoFinding } from './helpers.js';
 import { ReviewRunExecutor, type Logger, type ReviewRunDeps } from './run-executor.js';
 import { actOnFinding as actOnFindingImpl } from './findings.js';
@@ -74,6 +74,20 @@ export class ReviewService {
   /** All runs for a PR (any status), newest first — the run history (incl. failures). */
   async listRuns(workspaceId: string, prId: string) {
     return this.repo.listRunsForPull(workspaceId, prId);
+  }
+
+  /** M4 — one run with the review it stored (`RunResult`); `review` is null if it stored none. */
+  async getRun(
+    workspaceId: string,
+    runId: string,
+  ): Promise<RunWithPr & { review: ReviewDto | null }> {
+    const run = await this.repo.getRun(workspaceId, runId);
+    if (!run) throw new NotFoundError('Run not found');
+    const stored = await this.repo.reviewForRun(workspaceId, runId);
+    return {
+      ...run,
+      review: stored ? reviewToDto(stored.review, stored.findings, run.agent_name) : null,
+    };
   }
 
   /** Delete one run from the history (+ its trace). */

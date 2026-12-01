@@ -11,7 +11,7 @@ Node ≥22 · pnpm ≥10 · TypeScript 5.9 · Fastify 5 · Drizzle 0.45 · Postg
 - `server/` — Fastify API, DB, background jobs, repo-intel indexer, review orchestration (:3001)
 - `client/` — Next.js studio (:3000)
 - `reviewer-core/` — pure review engine: diff → prompt → LLM → grounded findings
-- `e2e/` — deterministic browser flows (agent-browser, no LLM)
+- `e2e/` — deterministic browser flows (agent-browser, no LLM) · `mcp/` — stdio MCP server over the API
 - `docs/` · `specs/` · `INSIGHTS.md` — cross-module docs, specs, lessons.
   Every module has its own `CLAUDE.md`, `docs/`, `specs/`, `INSIGHTS.md`.
 
@@ -21,7 +21,7 @@ Node ≥22 · pnpm ≥10 · TypeScript 5.9 · Fastify 5 · Drizzle 0.45 · Postg
 - Hermetic browser e2e (isolated ports + DB): `./scripts/e2e.sh`
 
 ## Gotchas
-- `server/` and `client/` use **pnpm**; `reviewer-core/` and `e2e/` use **npm** (package-lock.json).
+- `server/` and `client/` use **pnpm**; `reviewer-core/`, `e2e/`, `mcp/` use **npm** (`mcp/`: zod 4).
 - Packages share code via tsconfig path aliases, not published packages.
 - `@devdigest/shared` exists TWICE, already diverged: `server/src/vendor/shared` (reviewer-core
   uses it too) and `client/src/vendor/shared`. A contract change must update both.
