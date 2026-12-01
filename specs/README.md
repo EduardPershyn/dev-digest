@@ -40,7 +40,7 @@ the whole flow is in `.claude/agents/README.md`.
 ## Index
 | Spec | Status | Packages |
 |------|--------|----------|
-| [agent-flow](agent-flow.md) | in-progress | .claude, specs (tooling) |
+| [agent-flow](agent-flow.md) | done | .claude, specs (tooling) |
 | [M4-mcp-server](M4-mcp-server.md) | draft | mcp (new), server (+ both shared copies) |
 
 ## Old specs (history)

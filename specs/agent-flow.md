@@ -1,5 +1,5 @@
 # Agent flow: skills per stage, read-only reviewer
-- **Status:** in-progress
+- **Status:** done
 - **Milestone:** — (tooling) · **Packages:** .claude, specs, root docs
 - **Owner:** Eduard Pershyn · **Branch:** `chore/agent-flow-skills` (step 6: `feat/m4-mcp-server`)
 
@@ -126,7 +126,7 @@ Both link to `specs/TEMPLATE.md`, `specs/README.md`, `docs/README.md`, `TESTING.
   blocking findings; at most 2 rounds.
 - Check: `git status --porcelain` is identical before and after the run
 
-### 6 [ ] Convert the M4 spec (after the owner merges steps 1–5)
+### 6 [x] Convert the M4 spec (after the owner merges steps 1–5)
 - Files: `specs/M4-mcp-server.md`, `specs/README.md` (change), on `feat/m4-mcp-server`
 - Skills: plan-spec
 - Do: with the owner's approval, merge `main` into the branch (expect a conflict in the specs
