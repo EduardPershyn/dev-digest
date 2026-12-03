@@ -77,6 +77,9 @@ cd server && pnpm test                                          # both
 # pr-self-review skill helper (Node built-ins only, no install; local only, no CI workflow)
 node --test .claude/skills/pr-self-review/scripts/gate.test.mjs
 
+# spec-creator write guard (Node built-ins only)
+node --test .claude/skills/spec-creator/scripts/guard.test.mjs
+
 # browser e2e (needs the full stack + agent-browser CLI)
 ./scripts/dev.sh
 npm i -g agent-browser && agent-browser install

@@ -51,12 +51,17 @@ skill's `PRUNE.md`. No session notes. Entry format:
 - **2026-11-27** — In `.claude/agents/*.md`, don't rely on `permissionMode` to restrict an
   agent: it is ignored when the parent runs in auto / acceptEdits / bypassPermissions. Leave
   `Agent` out of `tools` so it can't spawn agents. Bash can still write files; that is accepted
-  (no guard hooks since 2026-11-29). Ref: https://code.claude.com/docs/en/sub-agents
+  (no repo-wide guard hooks since 2026-11-29). Ref: https://code.claude.com/docs/en/sub-agents
 - **2026-12-01** — Test a `permissions.ask` rule without a person: `claude -p --permission-mode auto
   --output-format json "<run these commands>"` denies what would prompt, listed in
   `.permission_denials`; use `--dry-run` forms. `Bash(git merge *)` does not match `git merge-base`.
   `claude -p --agent reviewer` loads an edited agent without restarting your session.
   Ref: `.claude/settings.json`
+- **2026-12-03** — To confine a skill, put `hooks: PreToolUse` and `disallowed-tools` in its SKILL.md
+  frontmatter; they apply only while it runs. `allowed-tools` only grants. End the hook command
+  `|| exit 2`, since a crashed hook otherwise lets the call through. Verified with
+  `claude -p --permission-mode acceptEdits "/spec-creator <write outside specs>"` → denied.
+  Ref: `.claude/skills/spec-creator/SKILL.md`
 
 ## Recurring Errors & Fixes
 

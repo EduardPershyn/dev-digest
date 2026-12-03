@@ -37,8 +37,9 @@ Node ≥22 · pnpm ≥10 · TypeScript 5.9 · Fastify 5 · Drizzle 0.45 · Postg
 - Adding any test or touching `.github/workflows/` → `TESTING.md`
 - Before working in a module → that module's `INSIGHTS.md` (here: cross-module lessons)
 - Editing the built-in reviewer prompts → `docs/agent-prompts/README.md`
-- Starting a feature → `specs/README.md`, the module's `specs/`, `plan-spec` skill; implementing
-  a spec → `implement-spec` skill, new session; the whole flow → `.claude/agents/README.md`
+- Starting a feature → `specs/README.md`, the module's `specs/`; the owner runs `/spec-creator`
+  (what), then `implementation-planner` skill (how); implementing a spec → `implement-spec`
+  skill, new session; the whole flow → `.claude/agents/README.md`
 - User asks whether a branch is ready to merge → `/pr-self-review` (manual only; adding a skill
   means adding it to `.claude/skills/pr-self-review/routing.json`)
 - You confirmed something non-obvious, or are wrapping up a task → `engineering-insights`
