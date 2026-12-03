@@ -32,6 +32,7 @@ export class FakeApi {
     [`GET /repos/${REPO_ID}/pulls/3`]: { body: fixture('pull') },
     [`GET /repos/${REPO_ID}/conventions`]: { body: fixture('conventions') },
     [`GET /pulls/${PULL_ID}/runs`]: { body: fixture('runs') },
+    [`GET /pulls/${PULL_ID}/blast`]: { body: fixture('blast') },
     [`GET /runs/${RUN_ID}`]: { body: fixture('run-result') },
     [`POST /repos/${REPO_ID}/pulls/3/sync`]: { body: fixture('sync') },
     [`POST /pulls/${PULL_ID}/review`]: { body: fixture('started-runs') },
@@ -42,6 +43,7 @@ export class FakeApi {
   static readonly SYNC = `POST /repos/${REPO_ID}/pulls/3/sync`;
   static readonly REVIEW = `POST /pulls/${PULL_ID}/review`;
   static readonly PULL = `GET /repos/${REPO_ID}/pulls/3`;
+  static readonly BLAST = `GET /pulls/${PULL_ID}/blast`;
   static readonly CONVENTIONS = `GET /repos/${REPO_ID}/conventions`;
 
   readonly fetch: typeof fetch = async (input, init) => {

@@ -88,6 +88,23 @@ export const ConventionList = z.object({
 });
 export type ConventionList = z.infer<typeof ConventionList>;
 
+export const Blast = z.object({
+  changed_symbols: z.array(z.object({})),
+  downstream: z.array(
+    z.object({
+      symbol: z.string(),
+      callers: z.array(z.object({ name: z.string(), file: z.string(), line: z.number() })),
+      endpoints_affected: z.array(z.string()),
+      crons_affected: z.array(z.string()),
+    }),
+  ),
+  summary: z.string(),
+  degraded: z.boolean(),
+  reason: z.string().nullable(),
+  changed_files: z.number(),
+});
+export type Blast = z.infer<typeof Blast>;
+
 const ErrorBody = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
 
 // ---- Clients --------------------------------------------------------------------
@@ -143,6 +160,11 @@ export class ReadApi {
 
   listConventions(repoId: string, signal?: AbortSignal): Promise<ConventionList> {
     return this.#get(`/repos/${segment(repoId)}/conventions`, ConventionList, signal);
+  }
+
+  /** What depends on the symbols a PR changes, from the stored index. */
+  getBlast(pullId: string, signal?: AbortSignal): Promise<Blast> {
+    return this.#get(`/pulls/${segment(pullId)}/blast`, Blast, signal);
   }
 
   /** The imported repo called `owner/name` (case-insensitive). */

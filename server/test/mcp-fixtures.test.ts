@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
   Agent,
+  BlastRadiusResponse,
   ConventionList,
   PrMeta,
   Repo,
@@ -27,6 +28,7 @@ const CONTRACTS: Record<string, z.ZodTypeAny> = {
   'started-runs.json': ReviewRunResponse,
   'runs.json': z.array(RunSummary),
   'run-result.json': RunResult,
+  'blast.json': BlastRadiusResponse,
   'conventions.json': ConventionList,
 };
 

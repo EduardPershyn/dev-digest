@@ -336,11 +336,10 @@ describe('tool list', () => {
     }
   });
 
-  it('tools that return data declare an object output schema', async () => {
+  it('every tool declares an object output schema', async () => {
     const { tools } = await client.listTools();
     for (const { name, outputSchema } of tools) {
-      if (name === 'get_blast_radius') expect(outputSchema).toBeUndefined();
-      else expect(outputSchema?.type, name).toBe('object');
+      expect(outputSchema?.type, name).toBe('object');
     }
   });
 

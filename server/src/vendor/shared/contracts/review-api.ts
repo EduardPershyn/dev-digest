@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Finding, Verdict } from './findings.js';
 import {
+  BlastRadius,
   Intent,
   IntentConfidence,
   IntentMissingContext,
@@ -107,3 +108,25 @@ export type PrIntentResponse = z.infer<typeof PrIntentResponse>;
 /** Smart-diff response for a PR (the SmartDiff). */
 export const SmartDiffResponse = SmartDiff;
 export type SmartDiffResponse = z.infer<typeof SmartDiffResponse>;
+
+/** M4 — why a blast map may be incomplete (mirrors repo-intel's `DegradedReason`). */
+export const BlastDegradedReason = z.enum([
+  'flag_off',
+  'index_failed',
+  'index_partial',
+  'repo_too_large',
+  'no_data',
+]);
+export type BlastDegradedReason = z.infer<typeof BlastDegradedReason>;
+
+/** M4 — blast radius of a PR's changed files (`GET /pulls/:id/blast`). */
+export const BlastRadiusResponse = BlastRadius.extend({
+  /** True when the index is missing or incomplete: callers may be missing from the map. */
+  degraded: z.boolean(),
+  reason: BlastDegradedReason.nullable(),
+  /** Commit the caller lines belong to; null when the map did not come from the index. */
+  indexed_sha: z.string().nullable(),
+  /** Stored files of the PR; 0 = its details were never loaded. */
+  changed_files: z.number().int(),
+});
+export type BlastRadiusResponse = z.infer<typeof BlastRadiusResponse>;

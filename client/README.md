@@ -33,7 +33,7 @@ flowchart TD
   SETTINGS["/settings/:section<br/>API keys · models"]
 
   PULLS -->|"GET /repos/:id/pulls · /repos/:id/index-state"| API
-  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/comments<br/>POST /pulls/:id/review · /findings/:id/(accept|dismiss)"| API
+  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/comments<br/>POST /pulls/:id/review · /findings/:id/(accept|dismiss)"| API
   AGENTS -->|"/agents · /agents/:id · /agents/:id/skills"| API
   SKILLS -->|"/skills · /skills/:id · /skills/:id/versions<br/>POST /skills/import/preview"| API
   CONV -->|"/repos/:id/conventions · POST …/extract · PUT …/conventions/:cid<br/>POST …/skill-draft · POST /skills"| API
@@ -63,6 +63,12 @@ rule edit, evidence linked to GitHub at the cited lines) and opens
 `useCreateSkill` (`type: convention`, `source: extracted`, disabled by default). Hooks:
 `src/lib/hooks/conventions.ts` (optimistic status / rule). Pure rules:
 `src/lib/conventions.ts`.
+
+**Blast radius (M4).** `BlastRadius` on the PR Overview tab (above the description) shows what depends
+on the changed symbols: counts, one collapsible group per symbol, callers linked to GitHub at the
+indexed commit, endpoints and crons apart. A degraded map adds a status with its reason and a Resync
+button (`useBlastResync`: POST, poll index-state until `updatedAt` moves or 60 s pass, refetch).
+Hooks: `src/lib/hooks/blast.ts`; labels: `messages/en/blast.json`.
 
 **Form controls.** `app/globals.css` sets `color-scheme` per theme (so an open `<select>`
 list is drawn dark in the dark theme) and adds an accent border on focus for the kit's

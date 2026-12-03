@@ -26,6 +26,6 @@ export function buildServer(deps: ServerDeps): McpServer {
   registerRunAgentOnPr(server, deps.runApi, deps.wait);
   registerGetFindings(server, deps.readApi);
   registerGetConventions(server, deps.readApi);
-  registerGetBlastRadius(server);
+  registerGetBlastRadius(server, deps.readApi);
   return server;
 }

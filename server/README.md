@@ -72,6 +72,7 @@ flowchart TB
     reviews["reviews<br/>/pulls/:id/review · /reviews · /findings/:id/(accept|dismiss)<br/>/runs/:id (M4) · /runs/:id/(events|trace)"]
     intent["intent (M3)<br/>/pulls/:id/intent · /intent/classify"]
     smartDiff["smart-diff (M3)<br/>/pulls/:id/smart-diff"]
+    blast["blast (M4)<br/>/pulls/:id/blast"]
   end
   subgraph Agents["Agents & skills"]
     agents["agents<br/>/agents · /agents/:id · /agents/:id/skills"]
@@ -372,6 +373,26 @@ outside the caller's workspace, is a 404.
   proposed_splits: [] }`; `pseudocode_summary` is not set.
 
 Spec: `../specs/M3-smart-diff.md`.
+
+## Blast Radius (M4)
+
+`GET /pulls/:id/blast` → `BlastRadiusResponse`: the callers, HTTP endpoints and crons that depend on
+the symbols declared in the files a PR changes (diff lines are not consulted). One call of `repoIntel.getBlastRadius`, no model call; the request log line
+`blast radius` names the `source` (`index` or `fallback`). An unknown PR, or one outside the caller's
+workspace, is a 404.
+
+- **Map:** pure `toBlastRadius` in `src/modules/blast/helpers.ts`. One `downstream` group per changed
+  symbol that has callers, most important caller file first. A caller in a file that declares the
+  symbol is dropped. Endpoints and crons come from the files of the listed callers only (no
+  traversal); test files (`tests` in `ROLE_RULES`, smart-diff) are listed but contribute none.
+- **`degraded` + `reason`:** set when there is no usable index (`flag_off`, `index_failed`,
+  `repo_too_large`, `no_data`) or it is `index_partial`; callers may then be missing.
+- **`indexed_sha`:** the commit the caller lines belong to (the indexed default branch, not the PR
+  head). `null` in the fallback.
+- **`changed_files: 0`:** the PR's files were never stored, so nothing was looked up.
+
+At most `MAX_CALLERS_PER_SYMBOL` callers per symbol (`src/modules/repo-intel/constants.ts`).
+Spec: `../specs/M4-blast-radius.md`.
 
 ## Testing
 

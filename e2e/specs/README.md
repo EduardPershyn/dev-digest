@@ -18,3 +18,4 @@ runs only `*.flow.json`, so Markdown here is ignored by the runner. Flow format:
 | `09-conventions.flow.json` | Conventions page empty state offers Run extraction (M2) |
 | `10-intent.flow.json` | PR #482 Agent runs tab → seeded intent card (summary, missing Linear link, model); Settings lists the Intent classifier (M3) |
 | `11-smart-diff.flow.json` | Files changed tab: role groups (Smart order) → Original order (M3) |
+| `12-blast-radius.flow.json` | PR #482 Overview tab → blast radius block with the incomplete-index status and its reason (M4) |

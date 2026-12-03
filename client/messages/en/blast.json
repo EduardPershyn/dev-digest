@@ -1,16 +1,45 @@
 {
+  "title": "Blast radius",
+  "loading": "Loading blast radius",
+  "loadFailed": "Could not load the blast radius: {error}",
+  "unknownError": "unknown error",
+  "retry": "Retry",
   "stat": {
-    "symbols": "symbols",
-    "callers": "callers",
-    "endpoints": "endpoints",
-    "crons": "cron/jobs"
+    "symbols": "{count, plural, one {# changed symbol} other {# changed symbols}}",
+    "callers": "{count, plural, one {# caller} other {# callers}}",
+    "endpoints": "{count, plural, one {# endpoint} other {# endpoints}}",
+    "crons": "{count, plural, one {# cron} other {# crons}}"
   },
   "view": {
     "tree": "tree",
     "graph": "graph"
   },
-  "callerCount": "{count} callers",
-  "noDownstream": "{count} changed symbol(s), no downstream callers found.",
+  "callerCount": "{count, plural, one {# caller} other {# callers}}",
+  "endpoints": "Endpoints",
+  "crons": "Crons",
+  "noFiles": "The changed files of this pull request are not stored yet. Reload the page to load them.",
+  "noSymbols": "The index has no symbols in the changed files.",
+  "noDownstream": "{count, plural, one {# changed symbol} other {# changed symbols}}, no downstream callers found.",
+  "noDownstreamDegraded": "{count, plural, one {# changed symbol} other {# changed symbols}}; their callers are unknown until the index is complete.",
+  "withoutCallers": "{count, plural, one {# more changed symbol has} other {# more changed symbols have}} no callers.",
+  "withoutCallersDegraded": "{count, plural, one {# more changed symbol is} other {# more changed symbols are}} not called in the part of the code that was read.",
+  "degraded": {
+    "title": "Incomplete index: callers may be missing.",
+    "reason": {
+      "flag_off": "Repository indexing is switched off.",
+      "index_failed": "The last indexing run failed.",
+      "index_partial": "Some files were not indexed.",
+      "repo_too_large": "The repository is too large to index.",
+      "no_data": "The repository is not indexed yet.",
+      "unknown": "The reason is unknown."
+    }
+  },
+  "resync": {
+    "button": "Resync index",
+    "pending": "Resyncing…",
+    "timeout": "The index did not change within a minute. It may still be running, or the repository could not be read.",
+    "failed": "Resync failed: {error}"
+  },
   "graph": {
     "empty": "No downstream callers to graph.",
     "ariaLabel": "Blast radius graph"
