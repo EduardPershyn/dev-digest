@@ -3,14 +3,15 @@
 Reusable AI skills that provide specialized knowledge and workflows. They live in `.claude/skills/` and are shared with the team via version control.
 
 **When a skill applies:** [`pr-self-review/routing.json`](pr-self-review/routing.json) is the one
-path → skill map. `plan-spec`, `implement-spec`, the `reviewer` and `/pr-self-review` all use
+path → skill map. `implementation-planner`, `implement-spec`, the `reviewer` and `/pr-self-review` all use
 it, so a new skill gets an entry there. "Load when" below is the same in words.
 
 ## Catalog
 
 | Skill | Scope | Description | Load when |
 |-------|-------|-------------|-----------|
-| [plan-spec](plan-spec/SKILL.md) | Flow | Writes one spec from the owner's brief, maps every requirement, stops | The owner asks to plan or spec something, or to change a spec's scope |
+| [spec-creator](spec-creator/SKILL.md) | Flow | Manual `/spec-creator`: writes a spec's Specification (EARS criteria, edge cases, NFRs, module interactions, provenance, untrusted inputs), analyses designs for gaps, asks the owner; can only write spec files | The owner types `/spec-creator` to spec a feature or change what a spec asks for |
+| [implementation-planner](implementation-planner/SKILL.md) | Flow | Implementation Planner: reviews an approved spec's requirements and recommends improvements, asks single-agent or multi-agent, writes the Plan part (workflow, design, steps, verification), stops; no specification work | The owner asks to plan or re-plan an approved spec |
 | [implement-spec](implement-spec/SKILL.md) | Flow | Carries out a spec: code, checks, review, fixes, result docs | The owner says to implement, continue or fix a spec; new session |
 | [onion-architecture](onion-architecture/SKILL.md) | Backend | Onion layering for server/ + reviewer-core: rings, ports/adapters, `pnpm lint:arch` | Adding, moving or reviewing code in `server/src` or `reviewer-core/src`; `lint:arch` fails |
 | [fastify-best-practices](fastify-best-practices/SKILL.md) | Backend | Fastify routes, plugins, JSON-schema validation, error handling | Routes, plugins, hooks, `app.ts`, `server/src/platform/` |

@@ -19,7 +19,8 @@ Spec: `$ARGUMENTS`. The owner starting this skill accepts the spec and its **[P]
 
 ## Start
 
-- `draft`: if `git status --short` shows more than the spec and its index row, stop and list the rest. Switch to the spec's branch (create it if new) and set the spec to `in-progress`.
+- `draft` with a Spec ID, or any spec without Steps: stop. The owner approves it through `/spec-creator` and plans it with `implementation-planner`.
+- `approved`, or `draft` without a Spec ID (written before SPEC-01): if `git status --short` shows more than the spec and its index row, stop and list the rest. Switch to the spec's branch (create it if new) and set the spec to `in-progress`.
 - `in-progress`: check that you are on the spec's branch. Fix the `[ ]` items in Open findings first, then continue from the first step not marked `[x]`.
 - `done` or `dropped`: stop. The owner reopens it (`.claude/agents/README.md`).
 
@@ -32,9 +33,18 @@ Then read the `CLAUDE.md` and `INSIGHTS.md` of each module the spec touches, and
 3. After 3 failed attempts, mark `[!]` and continue with steps that don't depend on it.
 4. A question or a spec problem (wrong, missing or conflicting requirement or step) goes to the owner. Don't work around it.
 
+## Multi-agent
+
+When the Plan's `Workflow:` is `multi-agent`:
+
+1. Run the steps of lane `main` yourself, in order, as above.
+2. Then start one `general-purpose` agent per lane whose `After:` steps are all `[x]`, all in one message so they run in parallel. Tell each: the spec path and its step numbers; change only those steps' Files; load their skills; run their Checks; read-only git; never edit the spec; report the changed files, each Check's output and any spec problem instead of working around it.
+3. When a lane reports, run its Checks yourself and mark `[x]` only on a pass you saw (`[!]` as in step 3 above). A changed file outside the lane's Files, or a spec problem, goes to the owner.
+4. Checks, Review and Finish stay in this session.
+
 ## Checks
 
-Run the checks in `.claude/agents/README.md` for each touched package, every step's `Check` and each criterion that isn't *(manual)*. A self-skipped `*.it.test.ts` is not a pass. Compare the changed files with the spec's `Files`. A `[!]` step stops here: report it.
+Run the checks in `.claude/agents/README.md` for each touched package, every step's `Check` and each criterion's command that isn't *(manual)*: its row in the Plan's Verification table (in specs before SPEC-01, on the criterion's line). A self-skipped `*.it.test.ts` is not a pass. Compare the changed files with the spec's `Files`. A `[!]` step stops here: report it.
 
 ## Review
 
