@@ -1,4 +1,4 @@
-import type { Finding, RunSummary, RunTrace, UnifiedDiff } from '@devdigest/shared';
+import type { ContextDocType, Finding, RunSummary, RunTrace, UnifiedDiff } from '@devdigest/shared';
 import type { IntentBlockInput } from '@devdigest/reviewer-core';
 import type {
   AgentRecord,
@@ -156,4 +156,27 @@ export interface IntentProvider {
     diff: UnifiedDiff,
     log?: { info(obj: unknown, msg?: string): void; warn(obj: unknown, msg?: string): void },
   ): Promise<ReviewIntent>;
+}
+
+/** M5 — one project-context document resolved for a run; `text: null` → recorded `missing`. */
+export interface ProjectContextDoc {
+  path: string;
+  type: ContextDocType;
+  /** `'agent'` or the name of the skill it was inherited from. */
+  source: string;
+  text: string | null;
+}
+
+export type ProjectContextResolution =
+  | { status: 'not_cloned' }
+  | { status: 'ok'; docs: ProjectContextDoc[] };
+
+/**
+ * M5 — the documents a run adds to its prompt (agent's attachments for the
+ * PR's repository, then its enabled skills'), read from the clone. Implemented
+ * structurally by the context module's `ContextService.forReview` (wired by the
+ * container; reviews never imports the context module).
+ */
+export interface ProjectContextProvider {
+  forReview(workspaceId: string, agentId: string, repo: RepoRecord): Promise<ProjectContextResolution>;
 }

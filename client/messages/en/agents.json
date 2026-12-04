@@ -46,6 +46,7 @@
     "tabs": {
       "config": "Config",
       "skills": "Skills",
+      "context": "Context",
       "evals": "Evals",
       "stats": "Stats",
       "ci": "CI"
@@ -112,5 +113,11 @@
   },
   "mount": {
     "body": "Mount point for {owner}. The Agent Editor shell + tab routing are wired by A2 — {owner} renders this tab."
+  },
+  "context": {
+    "title": "Project context",
+    "subtitle": "Repository documents added whole to this agent’s prompt under “## Project context”, in the order shown. Attachments are kept per repository.",
+    "repo": "Repository: {repo}",
+    "footer": "Injected into every run of this agent on this repository, ahead of the documents its enabled skills add."
   }
 }

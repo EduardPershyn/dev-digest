@@ -1,5 +1,6 @@
 import * as t from './schema.js';
 import type {
+  AgentContextDocRecord,
   AgentRecord,
   AgentVersionRecord,
   ConventionRecord,
@@ -9,6 +10,7 @@ import type {
   PullRecord,
   RepoRecord,
   ReviewRecord,
+  SkillContextDocRecord,
   SkillRecord,
   SkillVersionRecord,
 } from '../modules/_shared/records.js';
@@ -34,6 +36,8 @@ export type SkillRow = typeof t.skills.$inferSelect;
 export type SkillVersionRow = typeof t.skillVersions.$inferSelect;
 export type ConventionRow = typeof t.conventions.$inferSelect;
 export type PrIntentRow = typeof t.prIntent.$inferSelect;
+export type AgentContextDocRow = typeof t.agentContextDocs.$inferSelect;
+export type SkillContextDocRow = typeof t.skillContextDocs.$inferSelect;
 
 // ---- row ⇔ record drift guard (compile-time only) ---------------------------
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -51,4 +55,6 @@ export type _RowRecordDriftGuard = [
   Assert<Same<SkillVersionRow, SkillVersionRecord>>,
   Assert<Same<ConventionRow, ConventionRecord>>,
   Assert<Same<PrIntentRow, IntentRecord>>,
+  Assert<Same<AgentContextDocRow, AgentContextDocRecord>>,
+  Assert<Same<SkillContextDocRow, SkillContextDocRecord>>,
 ];

@@ -19,6 +19,7 @@ import {
   IntentClassification,
   PrIntentRecord,
   PrIntentResponse,
+  ContextAttachmentsInput,
 } from '@devdigest/shared';
 
 /**
@@ -186,6 +187,52 @@ describe('AI contracts parse fixtures', () => {
     expect(trace.stats.cost_usd).toBeUndefined();
     const priced = RunTrace.parse({ ...trace, stats: { ...trace.stats, cost_usd: 0.014 } });
     expect(priced.stats.cost_usd).toBe(0.014);
+  });
+
+  it('AC-21: RunTrace with and without project_context (M5)', () => {
+    const base = {
+      config: { agent: 'A', model: 'm' },
+      stats: { duration_ms: 1, tokens_in: 1, tokens_out: 1, findings: 0, grounding: '0/0' },
+      prompt_assembly: { system: 's', user: 'u' },
+      tool_calls: [],
+      raw_output: '{}',
+      memory_pulled: [],
+      specs_read: [],
+      log: [],
+    };
+    // Older trace: the key is absent.
+    expect(RunTrace.parse(base).project_context).toBeUndefined();
+    const withCtx = RunTrace.parse({
+      ...base,
+      specs_read: ['specs/a.md'],
+      project_context: [
+        {
+          path: 'specs/a.md',
+          type: 'specs',
+          source: 'agent',
+          tokens: 12,
+          status: 'included',
+          text: '<untrusted source="specs/a.md">\nrule\n</untrusted>',
+        },
+        { path: 'docs/gone.md', type: 'docs', source: 'security', tokens: 0, status: 'missing', text: null },
+      ],
+    });
+    expect(withCtx.project_context).toHaveLength(2);
+    expect(withCtx.project_context?.[1]?.status).toBe('missing');
+    expect(() =>
+      RunTrace.parse({
+        ...base,
+        project_context: [{ path: 'x.md', type: 'other', source: 'agent', tokens: 0, status: 'included' }],
+      }),
+    ).toThrow();
+  });
+
+  it('ContextAttachmentsInput rejects duplicate and empty paths (M5)', () => {
+    const repo_id = '00000000-0000-4000-8000-000000000001';
+    expect(ContextAttachmentsInput.parse({ repo_id, paths: ['a.md', 'b.md'] }).paths).toEqual(['a.md', 'b.md']);
+    expect(() => ContextAttachmentsInput.parse({ repo_id, paths: ['a.md', 'a.md'] })).toThrow();
+    expect(() => ContextAttachmentsInput.parse({ repo_id, paths: [''] })).toThrow();
+    expect(() => ContextAttachmentsInput.parse({ repo_id: 'nope', paths: [] })).toThrow();
   });
 });
 

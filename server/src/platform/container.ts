@@ -42,6 +42,9 @@ import { SYSTEM_PROMPT_TEMPLATE as INTENT_SYSTEM_PROMPT } from '../modules/inten
 import { loadDiff } from '../modules/reviews/diff-loader.js';
 import { resolveFeatureModel } from '../modules/settings/feature-models.js';
 import { loadPromptTemplate } from './prompts.js';
+import { listContainedDir, readContainedFile } from './contained-read.js';
+import { ContextService } from '../modules/context/service.js';
+import { ContextRepository } from '../modules/context/repository.js';
 
 /**
  * DI container. One per app instance. Holds config, db, the JobRunner,
@@ -93,6 +96,7 @@ export class Container {
   private _tokenizer?: Tokenizer;
   private _priceBook?: PriceBook;
   private _intentService?: IntentService;
+  private _contextService?: ContextService;
 
   constructor(config: AppConfig, db: Db, private overrides: ContainerOverrides = {}) {
     this.config = config;
@@ -193,6 +197,24 @@ export class Container {
       systemPrompt: () => loadPromptTemplate(INTENT_SYSTEM_PROMPT),
     });
     return this._intentService;
+  }
+
+  /**
+   * M5 — Project Context. ONE shared instance (cached) so the context routes
+   * and the reviews pre-work (through its `ProjectContextProvider` port) share
+   * the in-memory token cache.
+   */
+  get contextService(): ContextService {
+    this._contextService ??= new ContextService({
+      store: new ContextRepository(this.db),
+      checkout: {
+        list: (clonePath, rel) => listContainedDir(clonePath, rel),
+        read: (clonePath, rel) => readContainedFile(clonePath, rel),
+      },
+      tokens: this.tokenizer,
+      globs: this.config.projectContextGlobs,
+    });
+    return this._contextService;
   }
 
   /** Import-graph builder (dependency-cruiser). T3 indexer pipeline only. */

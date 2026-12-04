@@ -78,6 +78,22 @@ export interface SkillVersionRecord {
   createdAt: Date;
 }
 
+/** M5 — one project-context document attached to an agent for a repository (path only). */
+export interface AgentContextDocRecord {
+  agentId: string;
+  repoId: string;
+  path: string;
+  position: number;
+}
+
+/** M5 — one project-context document attached to a skill for a repository (path only). */
+export interface SkillContextDocRecord {
+  skillId: string;
+  repoId: string;
+  path: string;
+  position: number;
+}
+
 /** M2 — a convention candidate proposed by the extractor (specs/M2-conventions.md). */
 export interface ConventionRecord {
   id: string;

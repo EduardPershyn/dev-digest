@@ -27,9 +27,10 @@ flowchart TD
   ONB["/onboarding<br/>add repo"] -->|"POST /repos"| API[("Fastify API")]
   PULLS --> PR["/pulls/:number<br/>review detail<br/>(overview · diff · findings)"]
   CONV["/repos/:repoId/conventions<br/>extract · curate · create skill"]
+  CTX["/repos/:repoId/context<br/>Project Context (read-only)"]
 
-  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills)"]
-  SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions)"]
+  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context)"]
+  SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions · context)"]
   SETTINGS["/settings/:section<br/>API keys · models"]
 
   PULLS -->|"GET /repos/:id/pulls · /repos/:id/index-state"| API
@@ -37,6 +38,8 @@ flowchart TD
   AGENTS -->|"/agents · /agents/:id · /agents/:id/skills"| API
   SKILLS -->|"/skills · /skills/:id · /skills/:id/versions<br/>POST /skills/import/preview"| API
   CONV -->|"/repos/:id/conventions · POST …/extract · PUT …/conventions/:cid<br/>POST …/skill-draft · POST /skills"| API
+  CTX -->|"GET /repos/:id/context · /repos/:id/context/doc"| API
+  AGENT & SKILL -->|"GET|PUT /agents/:id/context · /skills/:id/context"| API
   SETTINGS -->|"/settings · /providers"| API
 ```
 
@@ -69,6 +72,18 @@ on the changed symbols: counts, one collapsible group per symbol, callers linked
 indexed commit, endpoints and crons apart. A degraded map adds a status with its reason and a Resync
 button (`useBlastResync`: POST, poll index-state until `updatedAt` moves or 60 s pass, refetch).
 Hooks: `src/lib/hooks/blast.ts`; labels: `messages/en/blast.json`.
+
+**Project Context (M5).** `/repos/:repoId/context` (sidebar SKILLS LAB → Project Context) is a
+read-only browser: the repository's documents, a rendered preview with token count, and the agents
+and skills that use each one. Documents are attached in the agent editor's Context tab and the
+skill editor's Context tab ("Project context to use"), both built on the shared
+`src/components/context-docs-picker` (`ContextDocsPicker`: tick, filter, move up/down or drag,
+"N of M attached", "≈ N tokens", Markdown preview with raw HTML inert; each change saves the whole
+ordered list for the active repository). Pure row rules (attached first in saved order, missing
+paths kept ticked, filter, token sum): `src/lib/project-context.ts`; hooks: `src/lib/hooks/context.ts`
+(optimistic save). The Run trace drawer's Prompt assembly shows "Project Context Attached Specs"
+(`ProjectContextBlocks`), one expandable block per document from `trace.project_context`;
+older traces show the joined `specs` block as before. Labels: `messages/en/context.json`.
 
 **Form controls.** `app/globals.css` sets `color-scheme` per theme (so an open `<select>`
 list is drawn dark in the dark theme) and adds an accent border on focus for the kit's

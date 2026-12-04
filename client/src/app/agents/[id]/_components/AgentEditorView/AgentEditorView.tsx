@@ -11,8 +11,7 @@ import { AgentCard } from "@/app/agents/_components/AgentCard";
 import { AgentEditor } from "../AgentEditor";
 import { useAgents, useAgent, useUpdateAgent } from "@/lib/hooks/agents";
 import { ApiError } from "@/lib/api";
-
-const VALID_TABS = ["config", "skills"];
+import { resolveEditorTab } from "./helpers";
 
 export function AgentEditorView() {
   const params = useParams<{ id: string }>();
@@ -24,7 +23,7 @@ export function AgentEditorView() {
   const { data: agent, isLoading, isError, error, refetch } = useAgent(id);
   const update = useUpdateAgent();
 
-  const tab = VALID_TABS.includes(search.get("tab") ?? "") ? search.get("tab")! : "config";
+  const tab = resolveEditorTab(search.get("tab"));
   const setTab = (t: string) => {
     const sp = new URLSearchParams(search.toString());
     sp.set("tab", t);

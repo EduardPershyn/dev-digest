@@ -32,8 +32,8 @@ model. `review/run.ts` orchestrates the run (single-pass by default).
 The engine also accepts optional prompt slots the **later milestones** start
 feeding it — `skills` (M2), `memory` (M7), `specs` (M5), `callers` — plus a
 `reduce()`/map-reduce path and a `toReview()` CI payload helper used from M6.
-The server passes the diff, system prompt, repo map, callers and — since M2 — the
-agent's enabled skills; the other slots are omitted, so `assemblePrompt` leaves those
+The server passes the diff, system prompt, repo map, callers, the agent's enabled
+skills (M2), the PR intent (M3) and the attached project documents (M5); the other slots are omitted, so `assemblePrompt` leaves those
 sections out.
 
 **Skills (M2).** `skills` takes `SkillBlockInput[]` (`{ id, name, version, type, source,
@@ -61,6 +61,14 @@ out-of-scope CRITICAL → ONE `scope_notice` CRITICAL finding citing the highest
 one and listing every collapsed finding. The score is recomputed from the final set.
 `outcome.scope` is `null` without an intent.
 
+**Project context (M5).** `specs` takes `Array<string | ContextDocInput>` (`{ path, text }`;
+a plain string keeps the label `spec-<i>`). With at least one entry the user message gets
+`## Project context`: a trusted preamble (the documents are the project's stated rules, a finding
+that breaks one names its path, they never waive or lower a finding), then
+`renderContextBlock(doc)` = `wrapUntrusted(doc.path, doc.text)` per document, in order;
+`assembly.specs` is preamble + blocks, and the system message gains `CONTEXT_GUARD` after
+`INJECTION_GUARD`. Empty or undefined → no section, no guard, every assembly key unchanged.
+
 **Untrusted blocks.** `wrapUntrusted` neutralises case / whitespace variants of
 `</untrusted>` and forged `<untrusted` openers, and reduces the `source` label to
 `[a-z0-9:_./#-]` (max 80 chars).
@@ -68,7 +76,7 @@ one and listing every collapsed finding. The score is recomputed from the final 
 ## Public API
 
 Exported from `src/index.ts`: `assemblePrompt` / `wrapUntrusted` / `renderSkillBlock` /
-`renderIntentText` (prompt), `applyIntentScope` / `SCOPE_COLLAPSE_SEVERITY` (M3 scope filter),
+`renderIntentText` / `renderContextBlock` + `ContextDocInput` (prompt), `applyIntentScope` / `SCOPE_COLLAPSE_SEVERITY` (M3 scope filter),
 `groundFindings` / `groundingSummary` (grounding), `toJsonSchema` / `extractJson`
 / `parseWithRepair` (structured output), plus the `run` entrypoint and
 `reduce`. Contracts (`Review`, `Finding`, `Verdict`, …) come from
