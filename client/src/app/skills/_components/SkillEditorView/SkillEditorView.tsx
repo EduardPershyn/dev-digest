@@ -1,5 +1,5 @@
 /* /skills/:id and /skills/new — Skill editor (M2). Left: skill list. Right:
-   Config · Preview · Versions (?tab=). `/skills/new` shows Config only. */
+   Config · Preview · Context (M5) · Versions (?tab=). `/skills/new` shows Config only. */
 "use client";
 
 import React from "react";
@@ -14,6 +14,7 @@ import { SkillCard } from "../SkillCard";
 import { SkillConfigTab } from "../SkillConfigTab";
 import { SkillPreviewTab } from "../SkillPreviewTab";
 import { SkillVersionsTab } from "../SkillVersionsTab";
+import { SkillContextTab } from "../SkillContextTab";
 import { ImportSkillModal } from "../ImportSkillModal";
 import { DeleteSkillButton } from "../DeleteSkillButton";
 import { TABS, type EditorTab } from "./constants";
@@ -131,6 +132,7 @@ export function SkillEditorView({ isNew = false }: { isNew?: boolean }) {
             <div style={s.body}>
               {tab === "config" && <SkillConfigTab skill={skill} />}
               {tab === "preview" && skill && <SkillPreviewTab skill={skill} />}
+              {tab === "context" && skill && <SkillContextTab skill={skill} />}
               {tab === "versions" && skill && <SkillVersionsTab skill={skill} />}
             </div>
           </div>

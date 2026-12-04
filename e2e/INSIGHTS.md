@@ -45,11 +45,14 @@ _None yet._
 - **2026-12-01** — `agent-browser find text X click` does not wait for X: put `["wait", "--text",
   "X"]` before it (flow 02 does). Flows 04/05/10/11 don't, and failed on it in a local `e2e.sh` run
   whose API had a real GitHub token (it calls GitHub for `acme/payments-api`, so the list is slow).
-  The same flows passed from a copy of the tree without `.env*`. Ref: `e2e/specs/02-*.flow.json`
+  The same flows passed from a copy of the tree without `.env*`. Seen again 2026-12-04: a
+  different 2–3 of 04/05/10 failed per run. Ref: `e2e/specs/02-*.flow.json`
 
 ## Recurring Errors & Fixes
 
-_None yet._
+- **2026-12-04** — `./scripts/e2e.sh` ends `sh: 1: tsx: not found` (exit 127), or every flow fails
+  `spawn agent-browser ENOENT`: the script installs neither. Run `cd e2e && npm ci` and the
+  one-time `npm i -g agent-browser && agent-browser install`, then rerun. Ref: `scripts/e2e.sh`
 
 ## Open Questions
 

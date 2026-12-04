@@ -6,11 +6,51 @@
   "resync": "Resync",
   "resyncing": "Resyncing…",
   "indexStatus": "Index status: {status}",
-  "loadError": "Couldn’t load specs",
+  "loadError": "Couldn’t load the repository’s documents.",
   "kb": "{kb}kb",
   "empty": {
-    "title": "No spec files yet",
-    "body": "Drop your PRDs, tech specs, and acceptance criteria under .devdigest/specs/. Every agent and the PR brief read them as grounding context."
+    "title": "No documents found",
+    "body": "No Markdown files in this repository match the search roots: {roots}. Add PRDs, specs, architecture docs or insights under those folders, or change PROJECT_CONTEXT_GLOBS on the server."
+  },
+  "notCloned": {
+    "title": "Repository not cloned",
+    "body": "Documents are read from the repository’s local clone, and this repository has none yet. Re-sync the repository to clone it, then come back."
+  },
+  "noRepo": {
+    "title": "No repository selected",
+    "body": "Pick a repository in the sidebar to see its documents. Attachments are kept per repository."
+  },
+  "type": {
+    "specs": "spec",
+    "docs": "doc",
+    "insights": "insight"
+  },
+  "picker": {
+    "count": "{attached} of {total} attached",
+    "tokens": "≈ {tokens, number} tokens",
+    "rowTokens": "{tokens, number} tok",
+    "filter": "Filter documents",
+    "noMatch": "No documents match “{q}”.",
+    "truncated": "Showing the first {max, number} documents; more matched the search roots.",
+    "missing": "missing",
+    "missingHint": "{path} is no longer in the repository’s documents. Untick it to remove it.",
+    "rootFolder": "(root)",
+    "preview": "Preview",
+    "previewLabel": "Preview {path}",
+    "moveUp": "Move {path} up",
+    "moveDown": "Move {path} down",
+    "dragHandle": "Drag to reorder {path}",
+    "saveError": "Couldn’t save the selection. The previous selection is kept.",
+    "serialization": {
+      "title": "Serializes as",
+      "heading": "## Project context",
+      "none": "(no documents attached)"
+    }
+  },
+  "preview": {
+    "tokens": "≈ {tokens, number} tokens",
+    "loadError": "Couldn’t load this document.",
+    "empty": "This document is empty."
   },
   "mode": {
     "preview": "preview",
@@ -20,5 +60,21 @@
     "loadError": "Couldn’t load spec",
     "save": "Save",
     "saving": "Saving…"
+  },
+  "page": {
+    "crumbLab": "Skills Lab",
+    "crumb": "Project Context",
+    "heading": "Project context · ",
+    "repoFallback": "this repository",
+    "subtitle": "Markdown documents found in the repository’s clone. This page is read-only: attach documents in an agent’s or a skill’s Context tab.",
+    "summary": "{count, plural, one {# document} other {# documents}} · ≈ {tokens, number} tokens in all",
+    "roots": "Search roots: {roots}",
+    "listLabel": "Documents",
+    "selectHint": "Select a document to read it.",
+    "usedByCount": "{count, plural, =0 {unused} other {used by #}}",
+    "usedBy": "Used by",
+    "agents": "Agents",
+    "skills": "Skills",
+    "usedByNone": "No agent or skill has this document attached for this repository."
   }
 }

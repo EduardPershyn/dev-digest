@@ -36,6 +36,9 @@ const EnvSchema = z.object({
   API_ALLOWED_HOSTS: z.string().optional(),
   WEB_PORT: z.coerce.number().int().default(3000),
   DEVDIGEST_CLONE_DIR: z.string().optional(),
+  // M5 — where Project Context looks for Markdown documents in a clone:
+  // comma-separated globs over repo-relative paths. Unset/empty → default.
+  PROJECT_CONTEXT_GLOBS: z.string().optional(),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // `.env` (and .env.example) ship `LOG_LEVEL=` empty; an empty string is not a
   // valid enum member, so coerce '' → undefined to fall through to the default.
@@ -75,7 +78,23 @@ export type AppConfig = {
    * EXACTLY like the ripgrep-only baseline.
    */
   repoIntelEnabled: boolean;
+  /**
+   * M5 — globs (repo-relative, dot-folders included) that select Project
+   * Context documents in a clone. From PROJECT_CONTEXT_GLOBS; never empty.
+   */
+  projectContextGlobs: string[];
 };
+
+export const DEFAULT_PROJECT_CONTEXT_GLOBS = ['**/{specs,docs,insights}/**/*.md'];
+
+/** `PROJECT_CONTEXT_GLOBS` → globs: split on commas, trim, drop empties; default when none remain. */
+export function parseProjectContextGlobs(raw: string | undefined): string[] {
+  const globs = (raw ?? '')
+    .split(',')
+    .map((g) => g.trim())
+    .filter((g) => g.length > 0);
+  return globs.length > 0 ? globs : [...DEFAULT_PROJECT_CONTEXT_GLOBS];
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = EnvSchema.parse(env);
@@ -104,5 +123,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     webOrigin: `http://localhost:${parsed.WEB_PORT}`,
     embeddingsEnabled: parsed.EMBEDDINGS_ENABLED === 'true',
     repoIntelEnabled: parsed.REPO_INTEL_ENABLED !== 'false',
+    projectContextGlobs: parseProjectContextGlobs(parsed.PROJECT_CONTEXT_GLOBS),
   };
 }

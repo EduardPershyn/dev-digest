@@ -1,5 +1,18 @@
-import type { GitClient, LLMProvider, Provider, Review, RunTrace, UnifiedDiff } from '@devdigest/shared';
-import { reviewPullRequest, countBlockers } from '@devdigest/reviewer-core';
+import type {
+  GitClient,
+  LLMProvider,
+  ProjectContextEntry,
+  Provider,
+  Review,
+  RunTrace,
+  UnifiedDiff,
+} from '@devdigest/shared';
+import {
+  reviewPullRequest,
+  countBlockers,
+  renderContextBlock,
+  type ContextDocInput,
+} from '@devdigest/reviewer-core';
 import { RunLogger } from '../../platform/run-logger.js';
 import type { RunBus } from '../../platform/sse.js';
 import type { RepoIntel } from '../repo-intel/types.js';
@@ -12,6 +25,8 @@ import type {
 } from '../_shared/records.js';
 import type {
   IntentProvider,
+  ProjectContextProvider,
+  ProjectContextResolution,
   ResolvedSkill,
   ReviewIntent,
   ReviewStore,
@@ -40,6 +55,18 @@ export type Logger = {
 
 // A reduced "Review per file" — same schema as Review (the model returns a small
 // Review per file; we merge findings + take the worst verdict / mean score).
+/** M5 — what a run carries from project context: prompt docs + trace entries. */
+type ResolvedProjectContext = {
+  /** Included documents, in order (the `specs` prompt slot). */
+  specs: ContextDocInput[];
+  /** Trace entries (included + missing); null when nothing resolved → key absent. */
+  entries: ProjectContextEntry[] | null;
+  /** Paths actually added, in order. */
+  specsRead: string[];
+};
+
+const NO_PROJECT_CONTEXT: ResolvedProjectContext = { specs: [], entries: null, specsRead: [] };
+
 export type RunOutcome = {
   review: ReviewRecord;
   findings: FindingRecord[];
@@ -70,6 +97,11 @@ export interface ReviewRunDeps {
    * Absent → no intent section, no scope filter (pre-M3 prompt and findings).
    */
   intent?: IntentProvider;
+  /**
+   * M5 — the agent's attached project-context documents, read from the clone.
+   * Absent → no `## Project context` section (pre-M5 prompt and trace).
+   */
+  projectContext?: ProjectContextProvider;
 }
 
 export class ReviewRunExecutor {
@@ -192,6 +224,10 @@ export class ReviewRunExecutor {
 
     runLog.info(`Starting review with agent "${agent.name}" (${agent.provider}/${agent.model})`);
 
+    // M5 — held outside the try so a failed/cancelled run's trace keeps the
+    // entries once resolution ran (AC-21); before it, they stay empty (EC-17).
+    let projectContext: ResolvedProjectContext = NO_PROJECT_CONTEXT;
+
     try {
       // Resolve the agent's LLM provider. (deps.llm throws if the provider
       // key is missing — caught below and persisted as a failed run.)
@@ -227,6 +263,11 @@ export class ReviewRunExecutor {
       // is enabled globally, in link order. Each becomes its own prompt block.
       const skills = await this.resolveSkills(workspaceId, agent, runLog);
 
+      // M5 — attached project-context documents (agent's, then its enabled
+      // skills'), read whole from the clone. Zero model calls (AC-17).
+      projectContext = await this.resolveProjectContext(workspaceId, agent, repo, runLog);
+      const specs = projectContext.specs;
+
       // ---- Engine: assemble → single-pass → grounding -----------------------
       // The pure review pipeline lives in @devdigest/reviewer-core (shared with
       // the CI runner). The service owns only I/O: repo-intel context resolution
@@ -246,6 +287,8 @@ export class ReviewRunExecutor {
         ...(repoMap ? { repoMap } : {}),
         // M2 — omitted when empty, so a skill-less agent's prompt is unchanged.
         ...(skills.length > 0 ? { skills } : {}),
+        // M5 — omitted when no document was read, so the prompt is unchanged (AC-16).
+        ...(specs.length > 0 ? { specs } : {}),
         // PR author's description/body — untrusted; assemblePrompt wraps +
         // truncates it. Omitted when the PR has no body.
         ...(pull.body ? { prDescription: pull.body } : {}),
@@ -328,11 +371,12 @@ export class ReviewRunExecutor {
         })),
         raw_output: outcome.raw,
         memory_pulled: [],
-        specs_read: [],
+        specs_read: projectContext.specsRead,
         // Persisted log = the run's FULL event buffer (incl. shared pre-work:
         // diff load + intent), not just events recorded inside this method.
         log: runLog.logFor(runId),
         ...(intent ? { intent: { status: intent.status, reason: intent.reason } } : {}),
+        ...(projectContext.entries ? { project_context: projectContext.entries } : {}),
         ...(outcome.scope
           ? {
               scope_filter: {
@@ -375,7 +419,15 @@ export class ReviewRunExecutor {
       await this.repo
         .saveRunTrace(
           runId,
-          this.traceFromBuffer(runId, pull, agent, '0/0 passed', Date.now() - start, intent),
+          this.traceFromBuffer(
+            runId,
+            pull,
+            agent,
+            '0/0 passed',
+            Date.now() - start,
+            intent,
+            projectContext,
+          ),
         )
         .catch(() => undefined);
       this.runBus.complete(runId);
@@ -402,6 +454,62 @@ export class ReviewRunExecutor {
       runLog.info(`skills: lookup failed — reviewing without skills (${(err as Error).message})`);
       return [];
     }
+  }
+
+  /**
+   * M5 — resolve the agent's project-context documents for the PR's repository.
+   * Never fails the run: not cloned, a lookup error or an unreadable path only
+   * writes a Live Log line. Every readable document is added whole (R19).
+   */
+  private async resolveProjectContext(
+    workspaceId: string,
+    agent: AgentRecord,
+    repo: RepoRecord,
+    runLog: RunLogger,
+  ): Promise<ResolvedProjectContext> {
+    const provider = this.deps.projectContext;
+    if (!provider) return NO_PROJECT_CONTEXT;
+    let res: ProjectContextResolution;
+    try {
+      res = await provider.forReview(workspaceId, agent.id, repo);
+    } catch (err) {
+      runLog.info(`project context: lookup failed — ${(err as Error).message}`);
+      return NO_PROJECT_CONTEXT;
+    }
+    if (res.status === 'not_cloned') {
+      runLog.info('project context: skipped — repository not cloned');
+      return NO_PROJECT_CONTEXT;
+    }
+    const meta = (d: { path: string; type: ProjectContextEntry['type']; source: string }) => ({
+      path: d.path,
+      type: d.type,
+      source: d.source,
+    });
+    const specs: ContextDocInput[] = [];
+    const entries: ProjectContextEntry[] = [];
+    let total = 0;
+    for (const doc of res.docs) {
+      if (doc.text === null) {
+        runLog.info(`project context: ${doc.path} is missing or unreadable — skipped`);
+        entries.push({ ...meta(doc), tokens: 0, status: 'missing', text: null });
+        continue;
+      }
+      const input = { path: doc.path, text: doc.text };
+      const block = renderContextBlock(input);
+      const tokens = this.deps.tokens ? this.deps.tokens.count(block) : 0;
+      total += tokens;
+      specs.push(input);
+      entries.push({ ...meta(doc), tokens, status: 'included', text: block });
+    }
+    // Nothing attached for this repository → no line (the prompt is unchanged too, AC-16).
+    if (entries.length > 0) {
+      runLog.info(`project context: ${specs.length} document(s), ≈${total} tokens`);
+    }
+    return {
+      specs,
+      entries: entries.length > 0 ? entries : null,
+      specsRead: specs.map((d) => d.path),
+    };
   }
 
   /**
@@ -571,6 +679,7 @@ export class ReviewRunExecutor {
     grounding: string,
     durationMs = 0,
     intent: ReviewIntent | null = null,
+    projectContext: ResolvedProjectContext = NO_PROJECT_CONTEXT,
   ): RunTrace {
     return {
       config: {
@@ -586,9 +695,10 @@ export class ReviewRunExecutor {
       tool_calls: [],
       raw_output: '',
       memory_pulled: [],
-      specs_read: [],
+      specs_read: projectContext.specsRead,
       log: this.runBus.buffer(runId).map((e) => ({ t: e.t, kind: e.kind, msg: e.msg })),
       ...(intent ? { intent: { status: intent.status, reason: intent.reason } } : {}),
+      ...(projectContext.entries ? { project_context: projectContext.entries } : {}),
     };
   }
 }

@@ -44,7 +44,7 @@ _None yet._
 - **2026-11-24** — `runOneAgent` calls `completeAgentRun(status: 'done')` BEFORE `saveRunTrace`,
   so a test that waits for the run and then reads `run_traces` can find no row yet; poll for the
   trace row. Likely why `reviews.it.test.ts:203` (`trace.config.model` undefined) failed in 2 of
-  4 full `.it.test` runs but passes alone. Ref: `server/src/modules/reviews/run-executor.ts`
+  4 full `.it.test` runs (1 of 3 on 2026-12-04) but passes alone. Ref: `server/src/modules/reviews/run-executor.ts`
 - **2026-11-27** — `Container.intentService` is ONE cached instance on purpose: intent routes and
   the reviews pre-work share its per-PR in-flight promise map, so never build a second
   `IntentService` in a `routes.ts`. The container has no logger; pass the per-call `log`.

@@ -38,6 +38,9 @@ export const NAV: NavGroup[] = [
         href: "/repos/:repoId/conventions",
         gKey: "c",
       },
+      // M5 — read-only browser of the repo's Markdown documents (attach them in the
+      // agent / skill Context tabs). No g-shortcut yet (specs/M5-project-context.md, Later).
+      { key: "context", label: "Project Context", icon: "FileText", href: "/repos/:repoId/context" },
     ],
   },
 ];

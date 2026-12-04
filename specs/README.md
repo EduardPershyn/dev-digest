@@ -59,6 +59,7 @@ true moves into the relevant README or `docs/`; the spec remains as the historic
 | [agent-flow](agent-flow.md) | — | done | .claude, specs (tooling) |
 | [M4-mcp-server](M4-mcp-server.md) | — | done | mcp (new), server (+ both shared copies) |
 | [M4-blast-radius](M4-blast-radius.md) | — | done | server, client (+ both shared copies), mcp, e2e |
+| [M5-project-context](M5-project-context.md) | SPEC-01 | done | server, reviewer-core, client (+ both shared copies) |
 
 ## Old specs (history)
 Written before 2026-12-01, in older formats with `plans/` folders and agents that no longer exist.

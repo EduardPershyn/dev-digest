@@ -78,6 +78,7 @@ flowchart TB
     agents["agents<br/>/agents · /agents/:id · /agents/:id/skills"]
     skills["skills (M2)<br/>/skills · /skills/:id · /skills/:id/versions<br/>/skills/import/preview"]
     conventions["conventions (M2)<br/>/repos/:id/conventions · /extract<br/>/conventions/:cid · /skill-draft"]
+    context["context (M5)<br/>/repos/:id/context · /repos/:id/context/doc<br/>/agents/:id/context · /skills/:id/context"]
   end
   subgraph Intel["Repo intelligence"]
     repoIntel["repo-intel<br/>/repos/:id/index-state · /resync"]
@@ -101,6 +102,7 @@ flowchart TB
 | `GITHUB_TOKEN` | — | optional; PAT with repo scope (`GITHUB_PAT` accepted as a fallback) |
 | `EMBEDDINGS_ENABLED` | `false` | memory/RAG embeddings (OpenAI); off → **zero** OpenAI calls |
 | `REPO_INTEL_ENABLED` | `true` | repo skeleton + callers in the prompt; `false` → ripgrep-only |
+| `PROJECT_CONTEXT_GLOBS` | `**/{specs,docs,insights}/**/*.md` | comma-separated globs (repo-relative, dot-folders match) that select Project Context documents; empty → default |
 | `DEVDIGEST_CLONE_DIR` | `./clones` | imported-repo checkouts (git-ignored) |
 | `LOG_LEVEL` | `info` (`silent` in test) | pino level |
 | `NODE_ENV` | `development` | `test` → silent logs + global rate-limit disabled |
@@ -146,6 +148,10 @@ What the reviewer actually sends to the model is assembled in
   prompt is unchanged. After grounding, out-of-scope WARNING / SUGGESTION findings
   are hidden (trace only) and out-of-scope CRITICAL ones collapse into one
   `scope_notice` finding (`applyIntentScope`).
+- **Attached project documents are in the prompt (M5).** The agent's own attached
+  Markdown documents for the PR's repository, then those of its enabled skills, go
+  in whole under `## Project context`, one `<untrusted>` block each (see Project
+  Context below). Nothing attached → the prompt is unchanged.
 
 ## Run cost (M1)
 
@@ -393,6 +399,40 @@ workspace, is a 404.
 
 At most `MAX_CALLERS_PER_SYMBOL` callers per symbol (`src/modules/repo-intel/constants.ts`).
 Spec: `../specs/M4-blast-radius.md`.
+
+## Project Context (M5)
+
+Repository Markdown that an agent or skill carries into every review of that repository.
+Spec: `../specs/M5-project-context.md`. Module: `modules/context/`; `Container.contextService`
+is one cached instance shared by the routes and the run executor.
+
+- **Discovery** (`ContextService.list`): walks the clone (`listContainedDir`, symlinks never
+  followed), keeps paths matching `AppConfig.projectContextGlobs` (`picomatch`, `dot: true`)
+  and skips any `node_modules` / `.git` segment (`EXCLUDED_SEGMENTS`). Each match is read
+  with `readContainedFile` (escape, unreadable or over the 2 MiB cap → left out) and counted
+  with the tokenizer (in-memory cache keyed by repo, path and text sha1). Sorted; more than
+  `MAX_CONTEXT_DOCS` (500) → cut and `truncated: true`. Type = nearest `specs`/`docs`/`insights`
+  folder, else `docs` (`docType`). No clone → `cloned: false`.
+- **Routes:** `GET /repos/:id/context` → `ContextDocList` (with `used_by` agents and skills;
+  an agent inheriting through an enabled skill link counts once) · `GET /repos/:id/context/doc?path=`
+  → `ContextDocText`, 404 for a path not in the list · `GET|PUT /agents/:id/context` and
+  `GET|PUT /skills/:id/context` (`?repo_id=` / body `ContextAttachmentsInput`) → `ContextAttachments`.
+  A PUT replaces the whole ordered list (last save wins). A path must be discovered or already
+  attached (so a `missing` row survives a reorder), else 422; an uncloned repo is 409.
+- **Storage:** `agent_context_docs` / `skill_context_docs` (owner, repo, path, position), paths
+  only; rows go with the agent, skill or repository (FK cascade).
+- **At run time** (`RunExecutor.resolveProjectContext`, after skills): `ContextService.forReview`
+  merges the agent's paths, then each skill's (enabled on the agent and globally, in
+  `agent_skills.order`), each path once at its first position (`mergeContextPaths`), and reads
+  each again through the glob check and `readContainedFile` from the clone's default branch.
+  Readable ones go to reviewer-core's `specs` slot whole (no budget); the rest are `missing`.
+  Live Log lines: `project context: skipped — repository not cloned`, `project context: <path> is
+  missing or unreadable — skipped`, `project context: N document(s), ≈T tokens` (only when
+  something was attached), `project context: lookup failed — …` (run continues). No extra model call.
+- **Trace:** `specs_read` = included paths in order; `project_context[]` = one entry per
+  resolved document (`path`, `type`, `source` = `agent` or the skill name, `tokens` of the
+  whole block, `status`, `text` = the exact `<untrusted>` block sent). Absent when nothing
+  resolved; kept on failed and cancelled runs too.
 
 ## Testing
 

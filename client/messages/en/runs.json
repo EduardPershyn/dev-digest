@@ -58,7 +58,10 @@
       "skillBlock": "Skill · {name} · v{version}",
       "skillTokens": "+{tokens} tok",
       "intent": "Intent ({tokens} tokens)",
-      "intentMeta": "{confidence} · {sources, plural, one {# source} other {# sources}} · {missing} missing"
+      "intentMeta": "{confidence} · {sources, plural, one {# source} other {# sources}} · {missing} missing",
+      "projectContextHeader": "Project Context Attached Specs · {count, plural, one {# doc} other {# docs}} · ≈{tokens} tokens",
+      "projectContextMeta": "{tokens} tok · {source, select, agent {agent} other {skill {source}}}",
+      "projectContextMissing": "missing · not in the clone, not sent · {source, select, agent {agent} other {skill {source}}}"
     },
     "tools": {
       "args": "args",

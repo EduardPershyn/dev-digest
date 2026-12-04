@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProjectContextEntry } from './context.js';
 
 /**
  * Run trace. The ENTIRE trace of one run is persisted as a SINGLE
@@ -143,6 +144,11 @@ export const RunTrace = z.object({
       reason: z.string().nullish(),
     })
     .nullish(),
+  /**
+   * M5 — one entry per resolved project-context document, in prompt order;
+   * absent when nothing resolved. `specs_read` holds the included paths.
+   */
+  project_context: z.array(ProjectContextEntry).nullish(),
 });
 export type RunTrace = z.infer<typeof RunTrace>;
 

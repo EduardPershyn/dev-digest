@@ -32,6 +32,8 @@ export function buildReviewService(c: Container): ReviewService {
     tokens: c.tokenizer,
     // M3 — the shared IntentService satisfies the reviews-owned IntentProvider port.
     intent: c.intentService,
+    // M5 — the shared ContextService satisfies the reviews-owned ProjectContextProvider port.
+    projectContext: c.contextService,
   });
 }
 

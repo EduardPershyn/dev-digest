@@ -17,6 +17,8 @@ export const PROMPT_COLORS = {
   memory: "var(--warn)",
   repoMap: "var(--accent)",
   specs: "var(--text-secondary)",
+  /** M5 — one block per attached project-context document. */
+  projectContext: "var(--text-secondary)",
   callers: "var(--warn)",
   intent: "var(--info)",
   user: "var(--ok)",

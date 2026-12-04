@@ -7,7 +7,12 @@ import type {
   UnifiedDiff,
 } from '@devdigest/shared';
 import { Review as ReviewSchema } from '@devdigest/shared';
-import { assemblePrompt, type IntentBlockInput, type SkillBlockInput } from '../prompt.js';
+import {
+  assemblePrompt,
+  type ContextDocInput,
+  type IntentBlockInput,
+  type SkillBlockInput,
+} from '../prompt.js';
 import { groundFindings, groundingSummary } from '../grounding.js';
 import { reduceReviews, scoreFromFindings, sliceDiff } from './reduce.js';
 import { applyIntentScope } from './scope.js';
@@ -57,8 +62,11 @@ export interface ReviewInput {
   skills?: Array<string | SkillBlockInput>;
   /** Curated memory items. */
   memory?: string[];
-  /** Project-context spec chunks (untrusted; delimiter-wrapped downstream). */
-  specs?: string[];
+  /**
+   * M5 — project-context documents in prompt order (untrusted; one
+   * delimiter-wrapped block per document downstream). Strings = legacy chunks.
+   */
+  specs?: Array<string | ContextDocInput>;
   /**
    * Optional callers-of-changed-symbols digest (T1.3). Untrusted; rendered
    * before the diff section. Empty/undefined → section omitted.
