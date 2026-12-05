@@ -3,6 +3,7 @@
 - **Supersedes:** <link to the older spec and section, if this replaces a decision> | none
 - **Milestone:** M<n> · **Packages:** server, client, …
 - **Owner:** <name> · **Branch:** `<branch>`
+- **Plan:** [<slug>.plan.md](<slug>.plan.md) (written by implementation-planner once the Specification is approved)
 
 # Specification
 <!-- Written by spec-creator. Rules: .claude/skills/spec-creator/reference.md -->
@@ -52,30 +53,3 @@ Pays for: <N> new LLM call(s) per <unit>; the rest is reused or deterministic.
 
 ## [NEEDS CLARIFICATION]
 - Q-1 (blocking) <question> — Recommended: <answer>, because <why>
-
-# Plan
-<!-- Written by implementation-planner once the Specification is approved. -->
-- **Workflow:** single-agent | multi-agent — lanes: `main` (steps 1–2), `<lane>` (steps …)
-
-## Design
-<contracts, routes, DB tables, UI; mark an unconfirmed choice **[P]**>
-
-## Steps
-### 1 [ ] <imperative title>
-- Lane: main · After: — (multi-agent only)
-- Files: `<path>` (new | change | remove)
-- Skills: <names; `.claude/skills/pr-self-review/routing.json` maps paths to skills>
-- Do: <1–3 lines: names, signatures, data shapes>
-- Check: `<command, with the package dir>`
-
-## Verification
-| AC | Command |
-|---|---|
-| AC-1 | `<command, with the package dir>` |
-| AC-2 | *(manual)* <what the owner checks> |
-
-## Later
-- <deferred extra>
-
-## Open findings
-None.
