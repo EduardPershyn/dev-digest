@@ -167,11 +167,105 @@ export const SmartDiff = z.object({
 });
 export type SmartDiff = z.infer<typeof SmartDiff>;
 
-// ---- Composed PR Brief (pr_brief.json) ----
+// ---- Composed PR Brief (pr_brief.json, specs/M5-pr-brief.md) ----
+/** How one fact source fed the brief. */
+export const BriefSourceStatus = z.enum(['used', 'partial', 'unavailable']);
+export type BriefSourceStatus = z.infer<typeof BriefSourceStatus>;
+
+export const BriefSourceFact = z.object({
+  status: BriefSourceStatus,
+  /** Why the source is partial or unavailable (e.g. `none`, `failed`, `index_partial`). */
+  reason: z.string().nullable(),
+});
+export type BriefSourceFact = z.infer<typeof BriefSourceFact>;
+
+export const BriefShortenedSource = z.enum(['documents', 'description', 'files', 'callers']);
+export type BriefShortenedSource = z.infer<typeof BriefShortenedSource>;
+
+/** What the model saw: per-source status, budget cuts, and output grounding counts. */
+export const BriefFacts = z.object({
+  intent: BriefSourceFact,
+  blast: BriefSourceFact,
+  specs: BriefSourceFact.extend({
+    /** Attached documents read, in agent order. */
+    paths: z.array(z.string()),
+    /** Attached documents that could not be read. */
+    missing: z.array(z.string()),
+  }),
+  /** Sources shortened to fit the input budget, in the order they were cut. */
+  shortened: z.array(z.object({ source: BriefShortenedSource, detail: z.string() })),
+  /** Changed files left out of the input to fit the budget. */
+  files_omitted: z.number().int(),
+  /** Model output removed because it named a file outside the PR and its Blast map. */
+  dropped: z.object({
+    risk_refs: z.number().int(),
+    risks: z.number().int(),
+    focus: z.number().int(),
+  }),
+  /** Review focus lines moved into a hunk (or onto a caller line). */
+  lines_snapped: z.number().int(),
+});
+export type BriefFacts = z.infer<typeof BriefFacts>;
+
+/** One place to read first, in review-priority order. */
+export const ReviewFocusItem = z.object({
+  file: z.string().max(1024),
+  line: z.number().int().min(1),
+  reason: z.string().max(600),
+});
+export type ReviewFocusItem = z.infer<typeof ReviewFocusItem>;
+
+/** Output schema of the one brief model call (strict-json-schema friendly). */
+export const BriefModelOutput = z.object({
+  summary: z.string().max(600),
+  risks: z
+    .array(
+      z.object({
+        kind: z.string().max(40),
+        title: z.string().max(120),
+        explanation: z.string().max(600),
+        severity: RiskSeverity,
+        /** `path`, `path:line` or `path:start-end`. */
+        file_refs: z.array(z.string().max(1100)).max(5),
+      }),
+    )
+    .max(6),
+  review_focus: z.array(ReviewFocusItem).max(8),
+});
+export type BriefModelOutput = z.infer<typeof BriefModelOutput>;
+
 export const PrBrief = z.object({
-  intent: Intent,
-  blast: BlastRadius,
+  /** What the PR does and why. */
+  summary: z.string(),
   risks: Risks,
+  review_focus: z.array(ReviewFocusItem),
+  /** Prior PRs touching these files: not produced yet, always empty. */
   history: PrHistory,
+  /** Snapshot of the intent the model saw, or null when unavailable. */
+  intent: Intent.nullable(),
+  /** Snapshot of the Blast Radius the model saw, or null when unavailable. */
+  blast: BlastRadius.nullable(),
+  /** The PR head SHA the brief was generated for. */
+  head_sha: z.string(),
+  /** ISO time of generation. */
+  generated_at: z.string(),
+  provider: z.string(),
+  model: z.string(),
+  usage: z.object({
+    /** Model input counted with the server's TokenCounter (cl100k). */
+    input_tokens: z.number().int(),
+    tokens_in: z.number().int(),
+    tokens_out: z.number().int(),
+    cost_usd: z.number().nullable(),
+  }),
+  facts: BriefFacts,
 });
 export type PrBrief = z.infer<typeof PrBrief>;
+
+/** `GET` and `POST /pulls/:id/brief`. */
+export const PrBriefResponse = z.object({
+  brief: PrBrief.nullable(),
+  /** True when the brief was made for an older head SHA than the PR's stored one. */
+  stale: z.boolean(),
+});
+export type PrBriefResponse = z.infer<typeof PrBriefResponse>;

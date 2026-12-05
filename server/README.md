@@ -73,6 +73,7 @@ flowchart TB
     intent["intent (M3)<br/>/pulls/:id/intent · /intent/classify"]
     smartDiff["smart-diff (M3)<br/>/pulls/:id/smart-diff"]
     blast["blast (M4)<br/>/pulls/:id/blast"]
+    brief["brief (M5)<br/>/pulls/:id/brief"]
   end
   subgraph Agents["Agents & skills"]
     agents["agents<br/>/agents · /agents/:id · /agents/:id/skills"]
@@ -433,6 +434,39 @@ is one cached instance shared by the routes and the run executor.
   resolved document (`path`, `type`, `source` = `agent` or the skill name, `tokens` of the
   whole block, `status`, `text` = the exact `<untrusted>` block sent). Absent when nothing
   resolved; kept on failed and cancelled runs too.
+
+## PR Brief (M5)
+
+A short, grounded overview of one PR for the Overview tab. Spec: `../specs/M5-pr-brief.md`.
+Module: `modules/brief/`; it reuses `Container.intentService`, the cached `Container.blastService`
+and `Container.contextService` through its own ports.
+
+- `GET /pulls/:id/brief` → `PrBriefResponse` (`{ brief: PrBrief | null, stale }`): one PR lookup and
+  one `pr_brief` row read; no model, GitHub or fact call. `stale` = stored `head_sha` ≠ the PR's.
+  A row that no longer parses is returned as `brief: null`.
+- `POST /pulls/:id/brief` → `PrBriefResponse`. **Synchronous**, ONE `completeStructured` call
+  (`BriefModelOutput`, schema name `PrBriefOutput`, temperature 0, 60 s, 1 retry) with the
+  `risk_brief` feature model (Settings; default `openai` / `gpt-4.1`). Rate limit 10/min per route.
+  A PR with no stored files is 409; a failed or invalid model call is 502 and stores nothing.
+  Concurrent POSTs for one PR share one in-flight call.
+- **Inputs** (`buildBriefMessages`, each source its own `<untrusted>` block via `wrapUntrusted`):
+  PR title and description, the stored intent (left out when missing or failed; never reclassified here) and the
+  related issues it read, the Blast map, the changed files (path, status, role, `+/-`, up to 5
+  hunk headers each, never patch lines) and the Project Context documents of every enabled agent
+  and its enabled skills (`mergeDocPaths`, each path once, agents by `created_at, id`). A trusted
+  "Allowed paths and lines" list closes the prompt. Instructions: `src/prompts/brief.system.md`.
+- **Budget:** `BRIEF_INPUT_BUDGET` = 8,000 tokens (tiktoken). `fitToBudget` shortens in this order
+  until it fits: documents, description, files (omitted from the end), callers. The intent is
+  never cut. What was cut is in `facts.shortened` and `facts.files_omitted`.
+- **Grounding** (`groundOutput`): a file ref or focus item must name a PR file (or, while Blast is
+  `used`/`partial`, a caller file) by exact path. Otherwise it is dropped (a risk with no ref left
+  is dropped too). A line outside the file's new-side hunks snaps to the nearest hunk start, or
+  1 for a removed file. Counts land in `facts.dropped` and `facts.lines_snapped`.
+- **Storage:** `pr_brief(pr_id, json)`, upserted with the whole `PrBrief` (facts, intent and Blast
+  snapshots, usage, `head_sha`). The seed stores one brief for PR #482 at its head SHA.
+- **Log:** one `pr brief` line per generation: model, `input_tokens`, `model_calls: 1`, source
+  statuses, `specs_read`, dropped and snapped counts, what was shortened, usage, `duration_ms`.
+  Counts and statuses only, never PR or document text.
 
 ## Testing
 

@@ -36,6 +36,12 @@ function threadsForLine(ln: Line, matched: Map<string, CommentThread[]>): Commen
 
 const NO_FINDINGS: FindingRecord[] = [];
 
+/** M5 — the file (and line) a brief link opened on Files changed. */
+export interface DiffFocus {
+  path: string;
+  line: number | null;
+}
+
 /** Findings anchored to a parsed line (new side only, see `findingKey`). */
 function findingsForLine(ln: Line, matched: Map<string, FindingRecord[]>): FindingRecord[] | undefined {
   if (matched.size === 0) return undefined;
@@ -48,16 +54,37 @@ export function FileCard({
   file,
   commenting,
   findings,
+  focus,
 }: {
   file: PrFile;
   commenting?: DiffCommentApi;
   findings?: DiffFindingApi;
+  /** M5 — when it names this file, the card opens, is outlined and scrolls into view. */
+  focus?: DiffFocus | null;
 }) {
   const t = useTranslations("shell");
+  const focused = focus?.path === file.path;
+  const focusLine = focused ? focus!.line : null;
   const [open, setOpen] = React.useState(
-    (file.additions ?? 0) + (file.deletions ?? 0) <= AUTO_EXPAND_MAX_LINES
+    focused || (file.additions ?? 0) + (file.deletions ?? 0) <= AUTO_EXPAND_MAX_LINES
   );
+  // A new focus on this card opens it once; the user may still collapse it afterwards.
+  const focusKey = focused ? `${file.path}:${focusLine ?? ""}` : null;
+  const [seenFocus, setSeenFocus] = React.useState(focusKey);
+  if (focusKey !== seenFocus) {
+    setSeenFocus(focusKey);
+    if (focusKey) setOpen(true);
+  }
   const lines = React.useMemo(() => parsePatch(file.patch), [file.patch]);
+  const cardRef = React.useRef<HTMLDivElement>(null);
+
+  // Bring the target into view: its highlighted line when shown, else the card's top.
+  React.useEffect(() => {
+    if (!focusKey || !cardRef.current) return;
+    const line = cardRef.current.querySelector<HTMLElement>("[data-focus-line]");
+    if (line) line.scrollIntoView({ block: "center" });
+    else cardRef.current.scrollIntoView({ block: "start" });
+  }, [focusKey]);
 
   // Group this file's comments into threads, then split into ones we can anchor
   // to a rendered line vs. "outdated" (GitHub dropped the line / it's not here).
@@ -92,7 +119,11 @@ export function FileCard({
     : 0;
 
   return (
-    <div style={s.fileCard}>
+    <div
+      ref={cardRef}
+      style={focused ? { ...s.fileCard, ...s.fileCardFocus } : s.fileCard}
+      data-focus-file={focused ? file.path : undefined}
+    >
       <div onClick={() => setOpen((o) => !o)} style={s.fileHeader}>
         <Icon.ChevronRight size={13} style={chevronFor(open)} />
         <Icon.FileText size={14} style={s.fileIcon} />
@@ -134,6 +165,11 @@ export function FileCard({
                 commenting={commenting}
                 lineFindings={findingsForLine(ln, findingsByKey)}
                 findings={findings}
+                highlight={
+                  focusLine != null &&
+                  (ln.kind === "add" || ln.kind === "ctx") &&
+                  ln.newNo === focusLine
+                }
               />
             ))
           )}

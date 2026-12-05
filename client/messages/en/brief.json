@@ -1,10 +1,80 @@
 {
+  "title": "PR Brief",
   "block": {
+    "summary": "Summary",
     "intent": "Intent",
     "blast": "Blast radius",
     "risks": "Risks",
+    "riskAreas": "Risk areas",
+    "reviewFocus": "Review focus",
     "history": "PR history"
   },
+  "generate": "Generate brief",
+  "refresh": "Refresh brief",
+  "generating": "Generating brief…",
+  "loading": "Loading brief…",
+  "stale": "Stale — new commits since this brief",
+  "empty": "No brief for this PR yet.",
+  "emptyHint": "One model call reads the intent, the Blast Radius, the changed files and the attached specs, then lists the risks and the lines to read first.",
+  "error": "Couldn't generate the brief: {error}",
+  "loadFailed": "Couldn't load the brief: {error}",
+  "retry": "Retry",
+  "unknownError": "Unknown error",
+  "notice": {
+    "title": "Generated without full facts:",
+    "reason": {
+      "intent": {
+        "none": "Intent: this PR has not been classified yet. Click Classify in the PR intent card below, then refresh the brief.",
+        "failed": "Intent: the last classification failed. Click Reclassify in the PR intent card below, then refresh the brief.",
+        "error": "Intent: the stored intent could not be read."
+      },
+      "blast": {
+        "no_data": "Blast radius: the repository is not indexed yet.",
+        "flag_off": "Blast radius: repository indexing is switched off.",
+        "index_failed": "Blast radius: the last indexing run failed.",
+        "index_partial": "Blast radius: some files were not indexed, so callers may be missing.",
+        "repo_too_large": "Blast radius: the repository is too large to index fully, so callers may be missing.",
+        "error": "Blast radius: it could not be computed."
+      },
+      "specs": {
+        "none": "Attached specs: no documents are attached to an enabled agent or its skills.",
+        "not_cloned": "Attached specs: the repository is not cloned, so attached documents could not be read.",
+        "missing": "Attached specs: {count, plural, one {# document} other {# documents}} could not be read: {paths}.",
+        "error": "Attached specs: the attached documents could not be loaded."
+      }
+    },
+    "unknownReason": "{source}: {status} ({reason}).",
+    "noReason": "{source}: {status}.",
+    "shortened": "Shortened to fit the input budget:",
+    "shortenedItem": "{source}: {detail}.",
+    "dropped": "{count, plural, one {# reference} other {# references}} to files outside this PR were removed.",
+    "source": {
+      "intent": "Intent",
+      "blast": "Blast radius",
+      "specs": "Attached specs"
+    },
+    "status": {
+      "partial": "partial",
+      "unavailable": "unavailable"
+    },
+    "shortenedSource": {
+      "documents": "Attached documents",
+      "description": "PR description",
+      "files": "Changed-file list",
+      "callers": "Blast callers"
+    }
+  },
+  "severity": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "showExplanation": "Show explanation",
+  "hideExplanation": "Hide explanation",
+  "focusCount": "{count}",
+  "noFocus": "No review focus suggested.",
+  "footer": "{model} · {cost} · {tokensIn} → {tokensOut} tokens",
+  "noCost": "cost n/a",
   "noRisks": "No notable risks flagged.",
   "noHistory": "No prior PRs overlap these files.",
   "overlap": "{count} overlap",

@@ -20,7 +20,11 @@ import {
   PrIntentRecord,
   PrIntentResponse,
   ContextAttachmentsInput,
+  PrBrief,
+  PrBriefResponse,
+  BriefModelOutput,
 } from '@devdigest/shared';
+import { SEED_PR_BRIEF } from '../src/db/seed-brief.js';
 
 /**
  * Contract tests — parse/round-trip the fixtures from data.jsx/data2.jsx
@@ -342,5 +346,41 @@ describe('M3 intent contracts', () => {
     expect(PrIntentResponse.parse({ intent: record }).intent).toEqual(record);
     expect(PrIntentResponse.parse({ intent: null }).intent).toBeNull();
     expect(PrIntentRecord.safeParse({ ...record, status: 'pending' }).success).toBe(false);
+  });
+});
+
+describe('PR Brief contracts (M5, specs/M5-pr-brief.md)', () => {
+  const risk = {
+    kind: 'security',
+    title: 't',
+    explanation: 'e',
+    severity: 'high' as const,
+    file_refs: ['src/a.ts:1-2'],
+  };
+  const focus = { file: 'src/a.ts', line: 1, reason: 'r' };
+
+  it('AC-20: the seeded brief parses with PrBrief; a brief without summary fails', () => {
+    const brief = SEED_PR_BRIEF('x');
+    expect(PrBrief.parse(brief)).toEqual(brief);
+    expect(brief.head_sha).toBe('x');
+    expect(PrBriefResponse.parse({ brief, stale: false }).brief?.summary).toBe(brief.summary);
+    expect(PrBriefResponse.parse({ brief: null, stale: false }).brief).toBeNull();
+    const { summary: _summary, ...noSummary } = brief;
+    expect(PrBrief.safeParse(noSummary).success).toBe(false);
+  });
+
+  it('AC-20: BriefModelOutput caps risks at 6, focus items at 8 and titles at 120 characters', () => {
+    const ok = { summary: 's', risks: Array(6).fill(risk), review_focus: Array(8).fill(focus) };
+    expect(BriefModelOutput.safeParse(ok).success).toBe(true);
+    expect(BriefModelOutput.safeParse({ ...ok, risks: Array(7).fill(risk) }).success).toBe(false);
+    expect(BriefModelOutput.safeParse({ ...ok, review_focus: Array(9).fill(focus) }).success).toBe(
+      false,
+    );
+    expect(
+      BriefModelOutput.safeParse({ ...ok, risks: [{ ...risk, title: 'x'.repeat(121) }] }).success,
+    ).toBe(false);
+    expect(
+      BriefModelOutput.safeParse({ ...ok, review_focus: [{ ...focus, line: 0 }] }).success,
+    ).toBe(false);
   });
 });
