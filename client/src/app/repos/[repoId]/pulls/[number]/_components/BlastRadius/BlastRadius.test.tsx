@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { BlastRadiusResponse, DownstreamImpact } from "@devdigest/shared";
 import messages from "../../../../../../../../messages/en/blast.json";
+import briefMessages from "../../../../../../../../messages/en/brief.json";
 import { OverviewTab } from "../OverviewTab";
 import { BlastRadius } from "./BlastRadius";
 import { INITIAL_OPEN_GROUPS } from "./constants";
@@ -85,7 +86,7 @@ function renderUi(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={qc}>
-      <NextIntlClientProvider locale="en" messages={{ blast: messages }}>
+      <NextIntlClientProvider locale="en" messages={{ blast: messages, brief: briefMessages }}>
         {ui}
       </NextIntlClientProvider>
     </QueryClientProvider>,
@@ -109,7 +110,14 @@ afterEach(() => {
 
 describe("BlastRadius on the Overview tab", () => {
   const overview = (prBody: string | null) => (
-    <OverviewTab prId="pr1" repoId="repo1" repoFullName={REPO} defaultBranch="main" prBody={prBody} />
+    <OverviewTab
+      prId="pr1"
+      repoId="repo1"
+      repoFullName={REPO}
+      defaultBranch="main"
+      prBody={prBody}
+      onOpenFile={() => undefined}
+    />
   );
 
   it("comes before the description, and is there without one", async () => {

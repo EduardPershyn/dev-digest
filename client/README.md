@@ -34,7 +34,7 @@ flowchart TD
   SETTINGS["/settings/:section<br/>API keys · models"]
 
   PULLS -->|"GET /repos/:id/pulls · /repos/:id/index-state"| API
-  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/comments<br/>POST /pulls/:id/review · /findings/:id/(accept|dismiss)"| API
+  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/brief · /pulls/:id/comments<br/>POST /pulls/:id/review · /pulls/:id/brief · /findings/:id/(accept|dismiss)"| API
   AGENTS -->|"/agents · /agents/:id · /agents/:id/skills"| API
   SKILLS -->|"/skills · /skills/:id · /skills/:id/versions<br/>POST /skills/import/preview"| API
   CONV -->|"/repos/:id/conventions · POST …/extract · PUT …/conventions/:cid<br/>POST …/skill-draft · POST /skills"| API
@@ -67,11 +67,24 @@ rule edit, evidence linked to GitHub at the cited lines) and opens
 `src/lib/hooks/conventions.ts` (optimistic status / rule). Pure rules:
 `src/lib/conventions.ts`.
 
-**Blast radius (M4).** `BlastRadius` on the PR Overview tab (above the description) shows what depends
+**Blast radius (M4).** `BlastRadius` on the PR Overview tab (inside the PR Brief, or below it when no brief is shown) shows what depends
 on the changed symbols: counts, one collapsible group per symbol, callers linked to GitHub at the
 indexed commit, endpoints and crons apart. A degraded map adds a status with its reason and a Resync
 button (`useBlastResync`: POST, poll index-state until `updatedAt` moves or 60 s pass, refetch).
 Hooks: `src/lib/hooks/blast.ts`; labels: `messages/en/blast.json`.
+
+**PR Brief (M5).** `PrBriefSection` opens the PR Overview tab, above the description. With no
+brief it offers Generate; while one is generated it shows a skeleton and keeps both buttons
+disabled. A brief shows the latest review verdict, the summary, a notice of every source that was
+missing, partial or shortened, the IntentCard, the Blast Radius map, Risk areas (severity icon and
+label, first file ref, expandable explanation) and Review focus (`path:line — reason` buttons), plus
+model, tokens and cost. A brief for an older head SHA gets a "Stale" badge; Refresh brief makes a
+new one. Clicking a file ref or focus item calls `onOpenFile`, and `PrDetailView` replaces the URL
+once with `tab=diff&file=…&line=…` (`PrDetailView/helpers.ts`). `DiffTab` reads them back
+(`focusFile`, `focusLine`): the group and card holding the file open, the card is outlined and
+scrolled to, and the new-side line, if it is in a hunk, is highlighted (`data-focus-line`). A path
+outside the PR's files shows "File not in this PR's diff" and focuses nothing. Hooks:
+`src/lib/hooks/brief.ts`; labels: `messages/en/brief.json`.
 
 **Project Context (M5).** `/repos/:repoId/context` (sidebar SKILLS LAB → Project Context) is a
 read-only browser: the repository's documents, a rendered preview with token count, and the agents

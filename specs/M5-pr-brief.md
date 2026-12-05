@@ -1,5 +1,5 @@
 # PR Brief card
-- **Spec ID:** SPEC-02 · **Status:** approved
+- **Spec ID:** SPEC-02 · **Status:** done
 - **Supersedes:** none
 - **Milestone:** M5 · **Packages:** server, client (+ both `@devdigest/shared` copies)
 - **Owner:** Eduard Pershyn · **Branch:** `feat/m5-pr-brief`
@@ -570,7 +570,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
 - jsdom has no `scrollIntoView`: stub `Element.prototype.scrollIntoView` in tests.
 
 ## Steps
-### 1 [ ] Contracts, brief record and the seeded brief
+### 1 [x] Contracts, brief record and the seeded brief
 - Files: `server/src/vendor/shared/contracts/brief.ts`, `client/src/vendor/shared/contracts/brief.ts`,
   `server/src/modules/_shared/records.ts`, `server/src/db/rows.ts`, `server/src/db/seed.ts`,
   `server/src/db/seed-brief.ts` (new), `server/test/contracts.test.ts` (all change unless marked new)
@@ -580,7 +580,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - `BriefModelOutput` rejects a 7th risk, a 9th focus item and a title over 120 characters
 - Check: `cd server && pnpm typecheck && pnpm exec vitest run contracts && cd ../client && pnpm typecheck && diff ../server/src/vendor/shared/contracts/brief.ts src/vendor/shared/contracts/brief.ts`
 
-### 2 [ ] Brief domain: input building, budget, grounding
+### 2 [x] Brief domain: input building, budget, grounding
 - Files: `server/src/modules/brief/constants.ts`, `server/src/modules/brief/helpers.ts`,
   `server/src/prompts/brief.system.md`, `server/test/brief-helpers.test.ts` (all new)
 - Skills: onion-architecture, security
@@ -600,7 +600,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - plus `fileStatus`, `parseFileRef` and `mergeDocPaths`
 - Check: `cd server && pnpm typecheck && pnpm lint:arch && pnpm exec vitest run brief-helpers`
 
-### 3 [ ] Brief module: routes, service, store, wiring
+### 3 [x] Brief module: routes, service, store, wiring
 - Files: `server/src/modules/brief/{ports,repository,service,routes}.ts` (new), `server/src/modules/index.ts`,
   `server/src/platform/container.ts`, `server/src/modules/blast/routes.ts` (change),
   `server/test/brief.it.test.ts` (new)
@@ -622,7 +622,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - a PR id of another workspace → 404
 - Check: `cd server && pnpm typecheck && pnpm lint:arch && pnpm exec vitest run brief-helpers blast-service && pnpm exec vitest run brief.it blast.it`
 
-### 4 [ ] Client data hook and the PR Brief section
+### 4 [x] Client data hook and the PR Brief section
 - Files: `client/src/lib/hooks/brief.ts` (new),
   `PR/PrBriefSection/{PrBriefSection.tsx,index.ts,helpers.ts,constants.ts,styles.ts,PrBriefSection.test.tsx}` (new),
   `PR/PrBriefSection/_components/RiskAreas/{RiskAreas.tsx,index.ts}` (new),
@@ -643,7 +643,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - `NFR-6:` labelled buttons; focus items are buttons whose name holds the path
 - Check: `cd client && pnpm typecheck && pnpm exec vitest run PrBriefSection architecture`
 
-### 5 [ ] Overview wiring, verdict banner and navigation to Files changed
+### 5 [x] Overview wiring, verdict banner and navigation to Files changed
 - Files: `PR/OverviewTab/OverviewTab.tsx`, `PR/PrDetailView/PrDetailView.tsx` (change),
   `PR/OverviewTab/OverviewTab.test.tsx` (new), `PR/PrBriefSection/PrBriefSection.tsx`,
   `PR/PrBriefSection/PrBriefSection.test.tsx` (change)
@@ -656,7 +656,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - `AC-25:` clicking a risk ref `src/a.ts:3-5` → `onOpenFile('src/a.ts', 3)`
 - Check: `cd client && pnpm typecheck && pnpm exec vitest run PrBriefSection OverviewTab architecture`
 
-### 6 [ ] Files changed: open, scroll to and highlight the target
+### 6 [x] Files changed: open, scroll to and highlight the target
 - Files: `PR/DiffTab/DiffTab.tsx`, `PR/DiffTab/DiffTab.test.tsx`,
   `PR/DiffTab/_components/SmartDiffGroup/SmartDiffGroup.tsx`, `client/src/components/diff-viewer/DiffViewer/DiffViewer.tsx`,
   `client/src/components/diff-viewer/FileCard/FileCard.tsx`, `client/src/components/diff-viewer/FileCard/FileCard.test.tsx`,
@@ -672,7 +672,7 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
   - `AC-26:` an unknown `focusFile` → "File not in this PR's diff" and the path, no card focused (EC-9)
 - Check: `cd client && pnpm typecheck && pnpm exec vitest run DiffTab FileCard`
 
-### 7 [ ] e2e flow: seeded brief → focus click → Files changed
+### 7 [x] e2e flow: seeded brief → focus click → Files changed
 - Files: `e2e/specs/13-pr-brief.flow.json` (new)
 - Skills: none (read `e2e/README.md`, `e2e/INSIGHTS.md`)
 - Do: the flow:
@@ -726,4 +726,4 @@ registered in `modules/index.ts` as `brief`. System prompt `server/src/prompts/b
 - Store GitHub's file status on import if the derived status proves wrong (RV-1).
 
 ## Open findings
-None.
+- [-] F1.1 scope: three changed files are in no step's Files — `client/.../BlastRadius/BlastRadius.test.tsx` (renders OverviewTab, which gained `onOpenFile` and the `brief` messages), `client/.../DiffTab/styles.ts` (AC-26 notice style), `client/.../PrDetailView/helpers.ts` (URL helper the owner chose on 2026-12-05) — Plan, steps 5 and 6 Files. Rejected 2026-12-05 by the owner: the three files are needed by the change (a test of a changed component, the AC-26 notice style, the URL helper chosen for AC-7) and are accepted as they are.

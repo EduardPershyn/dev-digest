@@ -262,3 +262,76 @@ describe("DiffTab — Smart order", () => {
     expect(screen.getByText("pnpm-lock.yaml")).toBeInTheDocument();
   });
 });
+
+describe("DiffTab — opened from a PR Brief link (M5)", () => {
+  // A docs file over 200 changed lines: its card is collapsed by default and its group too.
+  const BIG_PATCH = ["@@ -0,0 +1,250 @@", ...Array.from({ length: 250 }, (_, i) => `+line ${i + 1}`)].join("\n");
+  const BIG: PrFile = { path: "docs/big.md", additions: 250, deletions: 0, patch: BIG_PATCH };
+  const FILES_BIG = [...FILES, BIG];
+  const SMART_BIG: SmartDiffResponse = {
+    ...SMART,
+    groups: SMART.groups.map((g) =>
+      g.role === "docs"
+        ? { ...g, files: [...g.files, { path: BIG.path, additions: 250, deletions: 0, finding_lines: [] }] }
+        : g,
+    ),
+  };
+  let scrolled: Element[];
+
+  beforeEach(() => {
+    scrolled = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this);
+    });
+    state.smart = SMART_BIG;
+  });
+  afterEach(() => {
+    // jsdom has no scrollIntoView; drop the stub so other suites see the real (missing) one.
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  function renderFocused(focusFile: string, focusLine: number | null = null) {
+    return render(
+      <NextIntlClientProvider locale="en" messages={{ prReview, shell }}>
+        <DiffTab prId="pr1" files={FILES_BIG} canComment={false} focusFile={focusFile} focusLine={focusLine} />
+      </NextIntlClientProvider>,
+    );
+  }
+
+  it("AC-7: the target card opens, is marked and scrolls into view — in Smart and in Original order", () => {
+    const { container } = renderFocused("docs/big.md");
+    let card = container.querySelector('[data-focus-file="docs/big.md"]') as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(within(card).getByText("line 1")).toBeInTheDocument();
+    expect(group("Docs")).toContainElement(card);
+    expect(scrolled).toContain(card);
+    // Only the target is marked.
+    expect(container.querySelectorAll("[data-focus-file]")).toHaveLength(1);
+
+    scrolled = [];
+    fireEvent.click(screen.getByRole("button", { name: "Original order" }));
+    card = container.querySelector('[data-focus-file="docs/big.md"]') as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(within(card).getByText("line 1")).toBeInTheDocument();
+    expect(scrolled).toContain(card);
+  });
+
+  it("AC-7: with a line inside the patch, that line is the one scrolled into view", () => {
+    const { container } = renderFocused("docs/big.md", 120);
+    const line = container.querySelector('[data-focus-line="120"]') as HTMLElement;
+    expect(line).not.toBeNull();
+    expect(line).toHaveTextContent("line 120");
+    expect(scrolled).toContain(line);
+  });
+
+  it("AC-26: a file outside the diff shows the notice with its path and focuses no card (EC-9)", () => {
+    const { container } = renderFocused("src/router.ts", 23);
+    const notice = screen.getByRole("status");
+    expect(notice).toHaveTextContent(prReview.smartDiff.notInDiff);
+    expect(within(notice).getByText("src/router.ts")).toBeInTheDocument();
+    expect(container.querySelector("[data-focus-file]")).toBeNull();
+    expect(scrolled).toHaveLength(0);
+    // The file list is still there below the notice.
+    expect(notice.compareDocumentPosition(group("Core")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

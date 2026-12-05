@@ -10,6 +10,7 @@ import {
   API_CONTRACT_REVIEWER_PROMPT,
 } from './seed-prompts.js';
 import { SEED_AGENT_SKILLS, SEED_SKILLS } from './seed-skills.js';
+import { SEED_PR_BRIEF } from './seed-brief.js';
 import { intentInputHash } from '../modules/intent/helpers.js';
 
 /** Default provider/model for the built-in reviewer agents. */
@@ -25,7 +26,7 @@ const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash';
  * with a few findings, the built-in agents (General + Security + Performance,
  * plus the M2 Test Quality + API Contract reviewers), all on the default
  * openrouter/deepseek-v4-flash provider+model, and the M2 built-in skills
- * linked to the two M2 agents, and the M3 intent of PR #482.
+ * linked to the two M2 agents, the M3 intent of PR #482 and its M5 PR Brief.
  *
  * Later milestones populate the other tables (conventions, memory, eval, …)
  * once their features are built — they start empty here.
@@ -213,6 +214,13 @@ export async function seed(db: Db): Promise<{ workspaceId: string; userId: strin
       classifiedAt: new Date('2026-06-01T03:05:00Z'),
     })
     .onConflictDoNothing({ target: t.prIntent.prId });
+
+  // ---- M5: the PR Brief of PR #482 (specs/M5-pr-brief.md) ----
+  // Made for the seeded head SHA, so it is not stale. Never overwrites a generated brief.
+  await db
+    .insert(t.prBrief)
+    .values({ prId: pr!.id, json: SEED_PR_BRIEF(pr!.headSha) })
+    .onConflictDoNothing({ target: t.prBrief.prId });
 
   // ---- built-in agents (the three starter presets) ----
   // Prompt bodies live in ./seed-prompts.ts (mirrored in docs/agent-prompts/*.md).

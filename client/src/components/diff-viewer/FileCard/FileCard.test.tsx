@@ -230,3 +230,54 @@ describe("FileCard with review findings", () => {
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
   });
 });
+
+describe("FileCard — focus from a PR Brief link (M5)", () => {
+  const scrolled: Element[] = [];
+  const renderFocus = (f: PrFile, line: number | null) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={{ shell }}>
+        <FileCard file={f} focus={{ path: f.path, line }} />
+      </NextIntlClientProvider>,
+    );
+  const highlighted = (container: HTMLElement) => container.querySelectorAll("[data-focus-line]");
+
+  afterEach(() => {
+    scrolled.length = 0;
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+  function stubScroll() {
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this);
+    });
+  }
+
+  it("AC-8: a line inside a hunk is highlighted and scrolled to", () => {
+    stubScroll();
+    const { container } = renderFocus(file("src/a.ts"), 2);
+    const lines = highlighted(container);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toHaveAttribute("data-focus-line", "2");
+    expect(lines[0]).toHaveTextContent("const b = a.c;");
+    expect((lines[0] as HTMLElement).style.boxShadow).toContain("var(--accent)");
+    expect(scrolled).toEqual([lines[0]]);
+    const card = container.querySelector('[data-focus-file="src/a.ts"]') as HTMLElement;
+    expect(card.style.outline).toContain("var(--accent)");
+  });
+
+  it("AC-8: a context line counts; a line outside the hunks or on a removed file is not highlighted (EC-8)", () => {
+    stubScroll();
+    const ctx = renderFocus(file("src/a.ts"), 3);
+    expect(highlighted(ctx.container)).toHaveLength(1);
+    cleanup();
+
+    const outside = renderFocus(file("src/a.ts"), 40);
+    expect(highlighted(outside.container)).toHaveLength(0);
+    // Without a line to show, the card itself is brought into view.
+    expect(scrolled.at(-1)).toBe(outside.container.querySelector('[data-focus-file="src/a.ts"]'));
+    cleanup();
+
+    const removed = renderFocus(file("src/gone.ts", "@@ -1,2 +0,0 @@\n-a\n-b"), 1);
+    expect(highlighted(removed.container)).toHaveLength(0);
+    expect(removed.container.querySelector('[data-focus-file="src/gone.ts"]')).not.toBeNull();
+  });
+});
