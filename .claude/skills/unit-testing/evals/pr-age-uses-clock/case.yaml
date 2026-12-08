@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: pr-age-uses-clock
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A passing src/pr-age.test.ts that pins the clock (fake timers + setSystemTime), restores real
+  timers after each test, covers the minute/hour/day boundaries, the invalid timestamp and the
+  staleness threshold, and has a comment describing the expected behaviour before each assertion.

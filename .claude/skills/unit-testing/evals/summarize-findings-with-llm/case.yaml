@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: summarize-findings-with-llm
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A passing src/summarize-findings.test.ts that drives summarizeFindings with a fake LLM provider
+  (the repo MockLLMProvider), never a real model, runs buildSummaryPrompt for real instead of mocking
+  it, covers the empty-list short-circuit and the risk floor, and has a comment describing the
+  expected behaviour before each assertion.
