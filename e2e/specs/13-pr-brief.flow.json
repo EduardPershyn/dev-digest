@@ -1,0 +1,18 @@
+{
+  "name": "PR Overview shows the seeded PR Brief; a Review focus item opens Files changed at that file (M5)",
+  "description": "Open PR #482, whose seeded brief was made for its head SHA, so Overview shows it without a model call: the summary and the Review focus list. The Refresh brief button is located by role but never clicked (it would make a model call). Clicking the src/config.ts:12 focus item switches to Files changed with tab=diff and file=src/config.ts in the URL and marks that file's card. Block titles are upper-cased by CSS, so they are not waited for. Read-only seeded data. Spec: specs/M5-pr-brief.md.",
+  "steps": [
+    { "cmd": ["open", "{BASE}/"], "label": "load the app root" },
+    { "cmd": ["wait", "--url", "/pulls"], "label": "land on the PR list" },
+    { "cmd": ["wait", "--text", "Add rate limiting to public API endpoints"], "label": "seeded PR title row is visible" },
+    { "cmd": ["find", "text", "Add rate limiting to public API endpoints", "click"], "label": "open the PR row" },
+    { "cmd": ["wait", "--url", "/pulls/482"], "label": "navigate to the PR detail route (Overview is the default tab)" },
+    { "cmd": ["wait", "--text", "Adds rate limiting to the public API endpoints to prevent abuse"], "label": "the brief shows the seeded summary" },
+    { "cmd": ["wait", "--text", "Check that no secret is committed with the new settings."], "label": "Review focus lists the seeded items" },
+    { "cmd": ["find", "role", "button", "hover", "--name", "Refresh brief"], "label": "Refresh brief button is present (hovered, never clicked)" },
+    { "cmd": ["find", "role", "button", "click", "--name", "src/config.ts:12 — Check that no secret is committed with the new settings."], "label": "click the first Review focus item" },
+    { "cmd": ["wait", "--url", "tab=diff"], "label": "Files changed tab is active in the URL" },
+    { "cmd": ["wait", "--url", "file=src%2Fconfig.ts"], "label": "the URL names the focused file" },
+    { "cmd": ["wait", "[data-focus-file=\"src/config.ts\"]"], "label": "the src/config.ts card is open and marked" }
+  ]
+}

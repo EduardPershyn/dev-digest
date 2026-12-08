@@ -94,6 +94,9 @@ _None yet._
   segmented switch built from ghost buttons shows no selected state (only `aria-pressed`
   changes). Use `kind="tertiary"` for toggle groups and assert `style.background` in tests.
   Ref: `client/src/vendor/ui/primitives/Button.tsx:52`, `DiffTab/_components/SmartDiffHeader`
+- **2026-12-05** — jsdom has no `Element.prototype.scrollIntoView`; an effect calling it throws.
+  In tests assign a `vi.fn` that records `this` and `delete` it in `afterEach`, so other suites
+  see the real (missing) method. Ref: `DiffTab/DiffTab.test.tsx`, `diff-viewer/FileCard/FileCard.test.tsx`
 
 ## Recurring Errors & Fixes
 

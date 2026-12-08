@@ -3,6 +3,7 @@ import type {
   AgentContextDocRecord,
   AgentRecord,
   AgentVersionRecord,
+  BriefRecord,
   ConventionRecord,
   FindingRecord,
   IntentRecord,
@@ -38,6 +39,7 @@ export type ConventionRow = typeof t.conventions.$inferSelect;
 export type PrIntentRow = typeof t.prIntent.$inferSelect;
 export type AgentContextDocRow = typeof t.agentContextDocs.$inferSelect;
 export type SkillContextDocRow = typeof t.skillContextDocs.$inferSelect;
+export type PrBriefRow = typeof t.prBrief.$inferSelect;
 
 // ---- row ⇔ record drift guard (compile-time only) ---------------------------
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -57,4 +59,5 @@ export type _RowRecordDriftGuard = [
   Assert<Same<PrIntentRow, IntentRecord>>,
   Assert<Same<AgentContextDocRow, AgentContextDocRecord>>,
   Assert<Same<SkillContextDocRow, SkillContextDocRecord>>,
+  Assert<Same<PrBriefRow, BriefRecord>>,
 ];
