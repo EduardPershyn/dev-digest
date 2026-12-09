@@ -96,8 +96,10 @@ cd e2e && npm install && npm test
   committed file). CI therefore invokes the split with
   `pnpm exec vitest run …` rather than relying on committed `test:unit` /
   `test:integration` scripts.
-- **Hermetic by default.** Reach for `src/adapters/mocks.ts` (MockLLMProvider,
-  MockGitClient) rather than real network/keys.
+- **Unit test rules** (fixed clock, cleanup, mocks only at I/O boundaries, fake LLM
+  provider, no snapshots of dynamic output, a comment before each assertion) live in the
+  [`unit-testing`](.claude/skills/unit-testing/SKILL.md) skill. Load it for any regular
+  `*.test.ts(x)`.
 - **Server tests build the app with `buildTestApp`** from `server/test/helpers/app.ts`,
   never the production `buildApp`. `loadConfig` loads `server/.env` and the production
   secrets provider also reads `~/.devdigest/secrets.json`, so a real key could be picked up

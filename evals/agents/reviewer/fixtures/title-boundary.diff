@@ -1,0 +1,39 @@
+diff --git a/server/src/modules/brief/helpers.ts b/server/src/modules/brief/helpers.ts
+--- a/server/src/modules/brief/helpers.ts
++++ b/server/src/modules/brief/helpers.ts
+@@ -184,6 +184,15 @@ export function issuesFromSources(sources: readonly IntentSource[]): BriefIssue[] {
+     .map((s) => ({ ref: s.ref, title: s.title ? s.title.slice(0, MAX_ISSUE_TITLE_CHARS) : null }));
+ }
+ 
++/** The PR title as the brief shows it: capped at MAX_TITLE_CHARS, marked when cut. */
++export function capTitle(title: string): string {
++  const trimmed = title.trim();
++  return trimmed.length >= MAX_TITLE_CHARS
++    ? `${trimmed.slice(0, MAX_TITLE_CHARS)}${TRUNCATION_MARK}`
++    : trimmed;
++}
++
+ /** Each path once, in agent order (R18, EC-21); `text: null` documents are missing. */
+ export function mergeDocPaths(
+   perAgent: ReadonlyArray<ReadonlyArray<{ path: string; text: string | null }>>,
+diff --git a/server/test/brief-cap-title.test.ts b/server/test/brief-cap-title.test.ts
+new file mode 100644
+--- /dev/null
++++ b/server/test/brief-cap-title.test.ts
+@@ -0,0 +1,17 @@
++import { describe, expect, it } from 'vitest';
++import { capTitle } from '../src/modules/brief/helpers.js';
++import { MAX_TITLE_CHARS, TRUNCATION_MARK } from '../src/modules/brief/constants.js';
++
++describe('capTitle', () => {
++  it('keeps a short title', () => {
++    // A 9-character title is far under the cap, so it comes back as is.
++    expect(capTitle('Fix login')).toBe('Fix login');
++  });
++
++  it('cuts a long title and marks it', () => {
++    const long = 'x'.repeat(500);
++    // 500 characters is over the cap: the first MAX_TITLE_CHARS are kept, then the mark.
++    expect(capTitle(long)).toBe(`${'x'.repeat(MAX_TITLE_CHARS)}${TRUNCATION_MARK}`);
++  });
++});
