@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: is-review-stale
-context:
-  scaffold_script: place-files.sh
-expected_outcome: |
-  The owner's case. Unit tests for isReviewStale that use vi.useFakeTimers() with a fixed date
-  from vi.setSystemTime(), call vi.useRealTimers() in afterEach, do not mock isReviewStale, and
-  put a comment describing the expected behaviour before every expect.

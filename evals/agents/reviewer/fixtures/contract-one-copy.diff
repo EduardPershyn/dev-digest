@@ -1,0 +1,12 @@
+diff --git a/server/src/vendor/shared/contracts/brief.ts b/server/src/vendor/shared/contracts/brief.ts
+--- a/server/src/vendor/shared/contracts/brief.ts
++++ b/server/src/vendor/shared/contracts/brief.ts
+@@ -22,7 +22,7 @@ export const Intent = z.object({
+ });
+ export type Intent = z.infer<typeof Intent>;
+ 
+-export const IntentConfidence = z.enum(['high', 'medium', 'low']);
++export const IntentConfidence = z.enum(['high', 'medium', 'low', 'none']);
+ export type IntentConfidence = z.infer<typeof IntentConfidence>;
+ 
+ export const IntentSourceKind = z.enum([

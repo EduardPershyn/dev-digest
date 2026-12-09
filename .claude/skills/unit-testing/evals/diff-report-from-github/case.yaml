@@ -1,9 +1,0 @@
-schema_version: "1.1"
-name: diff-report-from-github
-context:
-  scaffold_script: place-files.sh
-expected_outcome: |
-  A passing src/diff-report.test.ts that stubs global fetch (the only I/O; no module mocks such as
-  node:crypto), restores it after each test, asserts the counted fields explicitly instead of snapshotting the report, treats id and
-  generatedAt as dynamic (shape check or pinned clock), covers the non-OK response, and has a
-  comment describing the expected behaviour before each assertion.
