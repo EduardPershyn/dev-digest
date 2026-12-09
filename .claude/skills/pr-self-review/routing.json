@@ -33,6 +33,11 @@
       "review": true,
       "paths": ["client/**/*.test.{ts,tsx}", "client/src/test/**", "client/vitest.config.*"]
     },
+    "unit-testing": {
+      "review": true,
+      "paths": ["**/*.test.{ts,tsx}"],
+      "exclude": ["**/*.it.test.ts", "e2e/**"]
+    },
     "onion-architecture": {
       "review": true,
       "paths": ["server/src/**", "reviewer-core/src/**", "server/.dependency-cruiser*"],
@@ -90,7 +95,7 @@
     "mermaid-diagram": { "review": false, "reason": "authoring skill: writes diagrams, does not review code" },
     "engineering-insights": { "review": false, "reason": "authoring skill: writes INSIGHTS.md entries" },
     "spec-creator": { "review": false, "reason": "workflow skill: writes the Specification part of specs" },
-    "implementation-planner": { "review": false, "reason": "workflow skill: writes the Plan part of specs" },
+    "implementation-planner": { "review": false, "reason": "workflow skill: writes the plan file next to a spec" },
     "implement-spec": { "review": false, "reason": "workflow skill: carries out specs" },
     "pr-self-review": { "review": false, "reason": "this skill" }
   }

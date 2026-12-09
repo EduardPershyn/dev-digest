@@ -134,8 +134,12 @@ describe('routing', () => {
     assert.equal(r.bySkill.size, 0);
     assert.deepEqual(r.unmatched, ['docs/architecture.md', 'README.md']);
   });
-  test('client tests go to react-testing-library, not to UI architecture', () => {
-    assert.deepEqual(skillsFor([added('client/src/components/x/X.test.tsx', 'it("x", () => {});')]), ['react-testing-library']);
+  test('client tests go to react-testing-library and unit-testing, not to UI architecture', () => {
+    assert.deepEqual(skillsFor([added('client/src/components/x/X.test.tsx', 'it("x", () => {});')]), ['react-testing-library', 'unit-testing']);
+  });
+  test('unit tests go to unit-testing; integration tests and e2e do not', () => {
+    assert.deepEqual(skillsFor([added('server/test/x.test.ts', 'it("x", () => {});')]), ['unit-testing']);
+    assert.deepEqual(skillsFor([added('server/test/x.it.test.ts', 'it("x", () => {});')]), []);
   });
   test('content trigger sends only matching hunks', () => {
     const f = parseUnifiedDiff([

@@ -26,6 +26,14 @@ test('allows Markdown files directly in a spec directory', () => {
   }
 });
 
+test('denies plan files, which implementation-planner writes', () => {
+  for (const p of ['specs/M5-onboarding.plan.md', 'specs/TEMPLATE.plan.md', 'server/specs/x.plan.md',
+    'specs/X.PLAN.MD']) {
+    assert.ok(denied(decide(write(join(root, p)), root)), p);
+  }
+  assert.equal(decide(write(join(root, 'specs/planning.md')), root), null);
+});
+
 test('resolves relative paths against the call cwd', () => {
   assert.equal(decide(write('specs/a.md'), root), null);
   assert.equal(decide(write('../specs/a.md', join(root, 'server')), root), null);

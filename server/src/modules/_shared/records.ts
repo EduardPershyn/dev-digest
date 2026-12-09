@@ -137,6 +137,12 @@ export interface IntentRecord {
   updatedAt: Date;
 }
 
+/** M5 — the stored PR Brief (`pr_brief`); `json` is a `PrBrief`, parsed by the brief module. */
+export interface BriefRecord {
+  prId: string;
+  json: unknown;
+}
+
 export interface PullRecord {
   id: string;
   workspaceId: string;

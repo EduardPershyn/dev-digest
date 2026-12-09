@@ -32,6 +32,7 @@ If a test wouldn't catch a class of regression we care about, we don't write it.
 | reviewer-core | `reviewer-core/` | unit (engine) | vitest | `reviewer-core.yml` | no |
 | mcp | `mcp/` | unit + stdio process (fake API) | vitest | `mcp.yml` | no |
 | e2e web | `e2e/` | browser e2e (deterministic) | agent-browser + `run.ts` | `e2e-web.yml` | yes (stack) |
+| evals | `evals/` | model-backed harness evals (OpenRouter, **not hermetic**) | vitest + Agent SDK | `evals.yml` | no |
 
 ## What each suite covers
 
@@ -60,6 +61,12 @@ as a process. Its fixtures (`mcp/test/fixtures/`) are parsed by `mcp` and, in **
 **e2e web** — see `e2e/README.md`. Deterministic agent-browser flows over the
 main journeys (boot → PR list → PR detail; agents) against a real seeded stack.
 No `chat`, no model key.
+
+**evals** — see `evals/README.md`. Evals of the Claude Code harness itself (skills, agents,
+`CLAUDE.md`), on OpenRouter with the `OPENROUTER_API_KEY` repo secret. Runs only on PRs touching
+`.claude/**`, `CLAUDE.md` or `evals/**`, and only the suites `evals/scripts/ci-detect.mjs` maps the
+change to: `skills` (`deepseek/deepseek-chat`) and `agents` (`anthropic/claude-haiku-4.5`) block,
+`workflow` (`anthropic/claude-haiku-4.5`) does not. `workflow_dispatch` runs all of them.
 
 ## Running locally
 
@@ -96,8 +103,10 @@ cd e2e && npm install && npm test
   committed file). CI therefore invokes the split with
   `pnpm exec vitest run …` rather than relying on committed `test:unit` /
   `test:integration` scripts.
-- **Hermetic by default.** Reach for `src/adapters/mocks.ts` (MockLLMProvider,
-  MockGitClient) rather than real network/keys.
+- **Unit test rules** (fixed clock, cleanup, mocks only at I/O boundaries, fake LLM
+  provider, no snapshots of dynamic output, a comment before each assertion) live in the
+  [`unit-testing`](.claude/skills/unit-testing/SKILL.md) skill. Load it for any regular
+  `*.test.ts(x)`.
 - **Server tests build the app with `buildTestApp`** from `server/test/helpers/app.ts`,
   never the production `buildApp`. `loadConfig` loads `server/.env` and the production
   secrets provider also reads `~/.devdigest/secrets.json`, so a real key could be picked up

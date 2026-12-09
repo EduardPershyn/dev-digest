@@ -14,16 +14,27 @@ export function SmartDiffGroup({
   reviewed,
   commenting,
   findings,
+  focus,
 }: {
   group: OrderedGroup;
   /** Counters only make sense once a review has run. */
   reviewed: boolean;
   commenting: DiffCommentApi;
   findings: DiffFindingApi;
+  /** M5 — a brief link's target; the group holding it opens. */
+  focus?: { path: string; line: number | null } | null;
 }) {
   const t = useTranslations("prReview.smartDiff");
   const meta = ROLE_META[group.role];
-  const [collapsed, setCollapsed] = React.useState<boolean>(meta.defaultCollapsed);
+  const holdsFocus = !!focus && group.files.some((f) => f.path === focus.path);
+  const [collapsed, setCollapsed] = React.useState<boolean>(meta.defaultCollapsed && !holdsFocus);
+  // A new focus inside this group expands it once; the user may collapse it again.
+  const focusKey = holdsFocus ? `${focus!.path}:${focus!.line ?? ""}` : null;
+  const [seenFocus, setSeenFocus] = React.useState(focusKey);
+  if (focusKey !== seenFocus) {
+    setSeenFocus(focusKey);
+    if (focusKey) setCollapsed(false);
+  }
   const label = t(meta.labelKey);
 
   return (
@@ -50,7 +61,9 @@ export function SmartDiffGroup({
           <span className="tnum">{t("filesCount", { count: group.files.length })}</span>
         </span>
       </div>
-      {!collapsed && <DiffViewer files={group.files} commenting={commenting} findings={findings} />}
+      {!collapsed && (
+        <DiffViewer files={group.files} commenting={commenting} findings={findings} focus={focus} />
+      )}
     </section>
   );
 }

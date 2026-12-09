@@ -34,7 +34,8 @@ Node ≥22 · pnpm ≥10 · TypeScript 5.9 · Fastify 5 · Drizzle 0.45 · Postg
 - Changing how packages talk to each other or the review flow → `docs/architecture.md`
 - Any backend code in `server/` or `reviewer-core/` → `onion-architecture` skill (layering rules)
 - Adding/changing an API route, env var, or what goes into the review prompt → `server/README.md`
-- Adding any test or touching `.github/workflows/` → `TESTING.md`
+- Adding any test or touching `.github/workflows/` → `TESTING.md`; a regular `*.test.ts(x)`
+  → also the `unit-testing` skill
 - Before working in a module → that module's `INSIGHTS.md` (here: cross-module lessons)
 - Editing the built-in reviewer prompts → `docs/agent-prompts/README.md`
 - Starting a feature → `specs/README.md`, the module's `specs/`; the owner runs `/spec-creator`

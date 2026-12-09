@@ -58,6 +58,7 @@
     "blockers": " · {count} blockers"
   },
   "smartDiff": {
+    "notInDiff": "File not in this PR's diff",
     "coreLabel": "Core",
     "wiringLabel": "Wiring",
     "boilerplateLabel": "Boilerplate",
