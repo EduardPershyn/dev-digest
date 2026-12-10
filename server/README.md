@@ -80,6 +80,7 @@ flowchart TB
     skills["skills (M2)<br/>/skills · /skills/:id · /skills/:id/versions<br/>/skills/import/preview"]
     conventions["conventions (M2)<br/>/repos/:id/conventions · /extract<br/>/conventions/:cid · /skill-draft"]
     context["context (M5)<br/>/repos/:id/context · /repos/:id/context/doc<br/>/agents/:id/context · /skills/:id/context"]
+    evals["evals (M6)<br/>/findings/:id/eval-case · /agents/:id/eval-cases · /eval-cases/:id<br/>/eval-expectations/:id(/confirm) · /agents/:id/eval-runs · /eval-runs(/:id)"]
   end
   subgraph Intel["Repo intelligence"]
     repoIntel["repo-intel<br/>/repos/:id/index-state · /resync"]
@@ -467,6 +468,55 @@ and `Container.contextService` through its own ports.
 - **Log:** one `pr brief` line per generation: model, `input_tokens`, `model_calls: 1`, source
   statuses, `specs_read`, dropped and snapped counts, what was shortened, usage, `duration_ms`.
   Counts and statuses only, never PR or document text.
+
+## Eval pipeline (M6)
+
+A fixed regression dataset per reviewer agent, run on demand and scored mechanically (no LLM
+judge). Spec: `../specs/M6-eval-pipeline.md`. Module: `modules/evals/`; tables `eval_cases`,
+`eval_expectations`, `eval_datasets`, `eval_runs`, `eval_run_results` (migrations `0015`, `0016`);
+contracts `contracts/evals.ts`, byte-identical in both `@devdigest/shared` copies.
+
+- **Dataset.** One case = one PR diff snapshot of one agent (`input_diff`, capped at 256 KB →
+  413; description cut to 4,000 chars) plus its expectations: `must_find` or `must_not_flag`,
+  `file` + `[start_line, end_line]`. `GET /findings/:id/eval-case` → `EvalCaseTarget` (preview,
+  saves nothing); `POST /findings/:id/eval-case` → 201 `EvalCaseSaveResult`. Only an accepted or
+  dismissed finding of an agent's review qualifies (else 422). A second finding of the same PR
+  at the same head SHA joins that case; a newer head SHA gets a new case. An accepted finding
+  becomes a confirmed `must_find`, a dismissed one a **draft** `must_not_flag`. A finding already
+  in a case is 409 with `details.case_name`. `validateExpectation` (422 with the reason): the
+  file must be in the snapshot (compared as a string), start ≤ end, and for any kind except
+  `secret_leak`, `lethal_trifecta`, `phantom`, `hook` the range must overlap a hunk's new-side
+  lines. Lines are 1–1,000,000.
+- **Editing:** `GET /agents/:id/eval-cases` → `EvalCaseList` (`dataset_version`,
+  `runnable_cases`) · `GET|PATCH|DELETE /eval-cases/:id` (PATCH → `EvalCaseDetail`; a duplicate
+  name of the agent → 409) · `PATCH|DELETE /eval-expectations/:id` (PATCH re-validated against the
+  stored diff) · `POST /eval-expectations/:id/confirm`. Every change raises `eval_datasets.version`
+  in the same transaction.
+- **Runs.** `POST /agents/:id/eval-runs` → 202 `EvalRun` (rate limit 10/min). It stores a queued
+  run holding a copy of every case with a confirmed expectation (drafts left out), the dataset
+  version (read before and after the copy; 409 if it keeps changing), `snapshot_hash` (sha256 of
+  sorted-key JSON) and the agent's full config with enabled skills resolved (bodies, link order).
+  No runnable case → 422; more than 50 → 422; a queued or running run of the agent → 409 (partial
+  unique index). `EvalRunExecutor` then reviews each snapshot case through reviewer-core
+  `reviewPullRequest` with only system prompt, skills, diff and description (no repo map,
+  callers, project context, memory or intent), scores it and stores a result. A case that throws
+  is `error` and the run goes on; the run ends `done` when ≥ 1 case scored, else `failed`. No
+  provider key → `failed` with the reason. It writes no `reviews`, `findings` or `agent_runs`,
+  and uses no SSE (the UI polls). Boot marks queued/running eval runs `failed` "interrupted".
+  A skills lookup failure runs with no skills and logs a warning.
+- **Scoring** (`helpers.ts`, pure): a `must_find` is matched, a `must_not_flag` hit, when a kept
+  finding has the same path and an overlapping inclusive range. recall = matched ÷ all `must_find`;
+  precision = matched ÷ (matched + hit); grounding pass rate = kept ÷ (kept + dropped); invalid
+  citations = dropped; a case passes with every `must_find` matched and no hit. Findings no
+  expectation mentions are ignored; a 0 denominator gives `null`. Run cost is `null` if any case
+  cost is. Limitations: the spec's "Scoring limitations".
+- **Reads:** `GET /agents/:id/eval-runs` (newest first) · `GET /eval-runs/:id` → `EvalRunDetail` ·
+  `GET /eval-runs?limit=` (≤ 20) → the workspace's recent runs with agent names.
+- **Seed:** `seed-evals.ts` gives the Security Reviewer 8 confirmed cases (5 with a `must_find`,
+  3 clean), added only when no case of that name exists.
+- **`pnpm verify:l06`** runs `evals-contracts`, `evals-scoring`, `evals-executor` and
+  `evals-smoke.it` (skips with "Docker not available" when there is no Docker): no key, network
+  or model.
 
 ## Testing
 

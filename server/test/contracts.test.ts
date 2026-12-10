@@ -154,14 +154,31 @@ describe('AI contracts parse fixtures', () => {
     ).not.toThrow();
     expect(() =>
       EvalRun.parse({
-        recall: 0.82,
-        precision: 0.91,
-        citation_accuracy: 0.95,
-        traces_passed: 17,
-        traces_total: 20,
-        duration_ms: 12000,
+        id: 'r1',
+        agent_id: 'a1',
+        agent_name: 'Security Reviewer',
+        status: 'done',
+        error: null,
+        provider: 'openrouter',
+        model: 'm',
+        agent_version: 7,
+        dataset_version: 3,
+        snapshot_hash: 'h',
+        case_count: 8,
+        metrics: {
+          recall: 0.82,
+          precision: 0.91,
+          grounding_pass_rate: 0.95,
+          invalid_citations: 1,
+          cases_passed: 6,
+          cases_scored: 8,
+          cases_errored: 0,
+          cases_total: 8,
+        },
         cost_usd: 0.23,
-        per_trace: [{ name: 't01', pass: true, expected: 'x', actual: 'x' }],
+        duration_ms: 12000,
+        created_at: '2026-12-10T00:00:00Z',
+        finished_at: '2026-12-10T00:01:00Z',
       }),
     ).not.toThrow();
     expect(() =>

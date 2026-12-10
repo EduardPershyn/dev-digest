@@ -45,8 +45,8 @@ _None yet._
 - **2026-12-01** — `agent-browser find text X click` does not wait for X: put `["wait", "--text",
   "X"]` before it (flow 02 does). Flows 04/05/10/11 don't, and failed on it in a local `e2e.sh` run
   whose API had a real GitHub token (it calls GitHub for `acme/payments-api`, so the list is slow).
-  The same flows passed from a copy of the tree without `.env*`. Seen again 2026-12-04 and
-  2026-12-05 (05 and 10 failed twice; 13/13 from a copy without `.env*`). Ref: `e2e/specs/02-*.flow.json`
+  The same flows passed from a copy of the tree without `.env*`. Seen again 2026-12-04, 12-05
+  and 12-10 (2–3 of 04/05/10 each run; 13/13 from `git archive HEAD`). Ref: `e2e/specs/02-*.flow.json`
 - **2026-12-05** — `agent-browser wait <css selector>` asserts an element by attribute, e.g.
   `["wait", "[data-focus-file=\"src/config.ts\"]"]`. Use it when the state has no text of its own
   (an outline, a focused card). Passed in `./scripts/e2e.sh`. Ref: `e2e/specs/13-pr-brief.flow.json`

@@ -9,7 +9,12 @@ describe("resolveEditorTab", () => {
   it("keeps config and skills; unknown or missing → config", () => {
     expect(resolveEditorTab("skills")).toBe("skills");
     expect(resolveEditorTab("config")).toBe("config");
-    expect(resolveEditorTab("evals")).toBe("config");
+    expect(resolveEditorTab("stats")).toBe("config");
     expect(resolveEditorTab(null)).toBe("config");
+  });
+
+  it("SPEC-03: ?tab=evals opens the Evals tab", () => {
+    // The Evals tab (R10) is a known tab, so the link from the dialog and the dashboard opens it.
+    expect(resolveEditorTab("evals")).toBe("evals");
   });
 });
