@@ -36,6 +36,10 @@ skill's `PRUNE.md`. No session notes. Entry format:
   (for `SkillType`), so a schema in `knowledge.ts` cannot use `SkillName` without a cycle.
   Put such contracts in a new contracts file (as `contracts/conventions.ts` does) and add it
   to **both** `index.ts` barrels. Ref: `server/src/vendor/shared/contracts/conventions.ts`
+- **2026-12-10** — A server test can compare the two `@devdigest/shared` copies only as file
+  text (`readFileSync`), not by importing `client/src/vendor/shared`: the `server-unit` workflow
+  installs no `client/node_modules`, so the client copy's `import 'zod'` fails in CI. Keep a
+  contract shared byte-for-byte in its own file. Ref: `server/test/evals-contracts.test.ts`
 - **2026-11-27** — The "latest `kind:'review'` review per agent" rule exists three times on
   purpose: `server/src/modules/smart-diff/helpers.ts`, its client mirror `…/DiffTab/helpers.ts`,
   and the older `server/src/modules/pulls/findings-summary.ts` (which does not filter `kind`).
@@ -73,3 +77,7 @@ _None yet._
   real-model extraction has been run yet. If many candidates are dropped as
   `snippet-not-found`, consider numbering lines in the input and asking for a line range
   (spec Open question 4). Ref: `server/src/modules/conventions/evidence.ts`
+- **2026-12-10** — `./scripts/e2e.sh` fails 2–3 of 13 flows at "open the PR row" (`find text Add
+  rate limiting to public API endpoints click`), a different set of 04/05/10 each run; flow 02
+  passes the same click. Seen before M6 too (`e2e/test-results/*-fail.png` from 2026-12-04/05);
+  the API log shows GitHub 404s from a PR refresh during the run. Cause not investigated.

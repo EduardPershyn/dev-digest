@@ -1,7 +1,8 @@
 /* FindingCard — ported from findings.jsx (createElement → TSX).
    Severity icon+label, category, file:line, confidence, markdown rationale +
    suggestion, accept/dismiss actions. Accept/dismiss reflect persisted
-   timestamps. */
+   timestamps. M6: a judged finding of an agent's review offers "Turn into eval
+   case", which opens EvalCaseDialog and returns focus to the button on close. */
 "use client";
 
 import React from "react";
@@ -22,6 +23,8 @@ import type { FindingRecord, FindingActionKind } from "@devdigest/shared";
 import { SEV_COLOR, SEV_COLOR_FALLBACK } from "./constants";
 import { lineLabel } from "./helpers";
 import { githubBlobUrl } from "@/lib/github-urls";
+import { canTurnIntoCase } from "@/lib/evals";
+import { EvalCaseDialog } from "../EvalCaseDialog";
 import { s } from "./styles";
 
 export function FindingCard({
@@ -32,6 +35,7 @@ export function FindingCard({
   pending,
   repoFullName,
   headSha,
+  agentId,
 }: {
   f: FindingRecord;
   focused?: boolean;
@@ -40,6 +44,8 @@ export function FindingCard({
   pending?: boolean;
   repoFullName?: string | null;
   headSha?: string | null;
+  /** Agent of the review this finding belongs to; null for an agent-less review (AC-1). */
+  agentId?: string | null;
 }) {
   const t = useTranslations("prReview");
   const [expanded, setExpanded] = React.useState(defaultExpanded ?? false);
@@ -51,6 +57,13 @@ export function FindingCard({
   const accepted = !!f.accepted_at;
   const dismissed = !!f.dismissed_at;
   const muted = accepted || dismissed;
+  const [evalOpen, setEvalOpen] = React.useState(false);
+  const evalBtnWrap = React.useRef<HTMLSpanElement>(null);
+  const closeEval = React.useCallback(() => {
+    setEvalOpen(false);
+    // NFR-6: focus goes back to the button that opened the dialog.
+    evalBtnWrap.current?.querySelector("button")?.focus();
+  }, []);
 
   return (
     <div data-finding-id={f.id} style={s.card(!!focused, sevColor, muted)}>
@@ -116,9 +129,17 @@ export function FindingCard({
             >
               {t("finding.dismiss")}
             </Button>
+            {agentId && canTurnIntoCase(f, agentId) && (
+              <span ref={evalBtnWrap}>
+                <Button kind="ghost" size="sm" icon="FlaskConical" onClick={() => setEvalOpen(true)}>
+                  {t("finding.toEvalCase")}
+                </Button>
+              </span>
+            )}
           </div>
         </div>
       )}
+      {evalOpen && agentId && <EvalCaseDialog finding={f} agentId={agentId} onClose={closeEval} />}
     </div>
   );
 }

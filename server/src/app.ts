@@ -18,6 +18,7 @@ import { AppError } from './platform/errors.js';
 import { isAllowedHost, isAllowedOrigin } from './platform/local-only.js';
 import { modules } from './modules/index.js';
 import { buildReviewService } from './modules/reviews/routes.js';
+import { buildEvalService } from './modules/evals/routes.js';
 
 // Attach the DI container to every request/instance.
 declare module 'fastify' {
@@ -83,6 +84,14 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
     if (reaped > 0) app.log.info({ reaped }, 'reaped stale running agent_runs on boot');
   } catch (err) {
     app.log.warn({ err: (err as Error).message }, 'stale-run reaping failed (non-fatal)');
+  }
+  // SPEC-03 EC-14: the same for eval runs — a queued or running eval run has no executor left
+  // after a restart, so it ends `failed` with "interrupted" (same single-instance assumption).
+  try {
+    const reaped = await buildEvalService(container).reapStale();
+    if (reaped > 0) app.log.info({ reaped }, 'reaped stale eval_runs on boot');
+  } catch (err) {
+    app.log.warn({ err: (err as Error).message }, 'stale eval-run reaping failed (non-fatal)');
   }
 
   // Security headers (X-Content-Type-Options, X-Frame-Options, …). The API

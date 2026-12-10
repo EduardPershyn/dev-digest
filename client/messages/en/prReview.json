@@ -10,7 +10,8 @@
     "replyPlaceholder": "Reply to the author about this finding…",
     "sendReply": "Send reply",
     "cancel": "Cancel",
-    "outsideScope": "Outside PR scope"
+    "outsideScope": "Outside PR scope",
+    "toEvalCase": "Turn into eval case"
   },
   "trifecta": {
     "lethal": "LETHAL TRIFECTA — ALL 3 PRESENT",

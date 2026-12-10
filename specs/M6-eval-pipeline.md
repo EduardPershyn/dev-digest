@@ -1,5 +1,5 @@
 # Eval Pipeline — regression dataset for reviewer agents
-- **Spec ID:** SPEC-03 · **Status:** approved
+- **Spec ID:** SPEC-03 · **Status:** done
 - **Supersedes:** none (the template's unused `eval_runs` per-case table and `EvalRun` / `EvalCase` /
   `EvalRunRecord` / `EvalDashboard` placeholder contracts are replaced; no earlier spec decided them)
 - **Milestone:** M6 · **Packages:** server, client (+ both `@devdigest/shared` copies); reuses
@@ -72,6 +72,8 @@ From the owner's brief (2026-12-10, the L06 homework "Eval Pipeline for DevDiges
 - R24 2026-12-10 (Q-4): an expectation from a full-file finding kind (`secret_leak`,
   `lethal_trifecta`, `phantom`, `hook`) only needs its file to be in the case's diff, as in the
   grounding gate.
+- R25 2026-12-10 (F2.1): a skills-lookup failure at run start runs the eval with no skills and only
+  logs a server warning; the run and case results don't record it.
 
 ## Goals / Non-goals
 - Goal: a change to an agent's prompt, model or skills can be judged by re-running a fixed,
@@ -94,6 +96,8 @@ From the owner's brief (2026-12-10, the L06 homework "Eval Pipeline for DevDiges
   subagents of this repo, not the product's reviewer agents.
 - Out: R19 — a scope rule, not a behaviour; it is met by the R19 Non-goal list above.
 - Out: R20 — a process decision (one spec, one plan); nothing to test.
+- Out: R25 — a server-log-only fallback with nothing user-visible to test; recorded in Module
+  Interactions (eval runner → skills).
 
 ## User Stories
 - US-1 As a workspace owner, I want to turn a finding I accepted or dismissed into an eval case from
@@ -386,7 +390,7 @@ sequenceDiagram
 | client Evals tab → server | case list / edit / confirm / delete routes, `POST /agents/:id/eval-runs`, run list and run detail | sync | error text in the tab; run button re-enabled |
 | server → eval runner | in-process background start after the 202, like `POST /pulls/:id/review` | background | run `failed` with reason (AC-21, EC-14) |
 | eval runner → reviewer-core | `reviewPullRequest` (existing public API), injected `LLMProvider` | background | case `error` (AC-20) |
-| eval runner → skills | the agent's enabled skills, as the review executor resolves them | background | lookup failure → no skills, noted in the case result |
+| eval runner → skills | the agent's enabled skills, as the review executor resolves them | background | lookup failure → no skills; a server warning is logged (not shown in the run or case result) |
 | client Eval Dashboard → server | workspace recent-runs route (limit 20) | sync, polled while a run is active | error text on the page |
 | `verify:l06` → server + client shared copies | test reads both contract files | sync (test) | test fails |
 

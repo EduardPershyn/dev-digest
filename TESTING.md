@@ -73,6 +73,8 @@ cd mcp           && npm test           # + npm run typecheck
 cd server && pnpm exec vitest run --exclude '**/*.it.test.ts'   # unit, no Docker
 cd server && pnpm exec vitest run .it.test                      # integration, needs Docker
 cd server && pnpm test                                          # both
+cd server && pnpm verify:l06                                     # M6 eval pipeline check: scoring, executor,
+                                                                # contract copies, smoke (skips without Docker); no model
 
 # pr-self-review skill helper (Node built-ins only, no install; local only, no CI workflow)
 node --test .claude/skills/pr-self-review/scripts/gate.test.mjs

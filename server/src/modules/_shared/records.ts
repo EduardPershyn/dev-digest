@@ -203,3 +203,86 @@ export interface FindingRecord {
   acceptedAt: Date | null;
   dismissedAt: Date | null;
 }
+
+/** M6 — an eval case (`eval_cases`): one PR diff snapshot of an agent's dataset. */
+export interface EvalCaseRecord {
+  id: string;
+  workspaceId: string;
+  ownerKind: 'skill' | 'agent';
+  ownerId: string;
+  agentId: string | null;
+  sourcePrId: string | null;
+  headSha: string | null;
+  name: string;
+  inputDiff: string | null;
+  inputMeta: unknown;
+  prDescription: string | null;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+/** M6 — one labelled location of an eval case (`eval_expectations`). */
+export interface EvalExpectationRecord {
+  id: string;
+  caseId: string;
+  kind: 'must_find' | 'must_not_flag';
+  status: 'draft' | 'confirmed';
+  file: string;
+  startLine: number;
+  endLine: number;
+  title: string;
+  severity: 'CRITICAL' | 'WARNING' | 'SUGGESTION' | null;
+  findingKind: string;
+  source: 'finding' | 'seed';
+  sourceFindingId: string | null;
+  createdAt: Date;
+}
+
+/** M6 — an eval run (`eval_runs`); `config` is an `EvalRunConfig`, `snapshot` `EvalSnapshotCase[]`. */
+export interface EvalRunRecord {
+  id: string;
+  workspaceId: string;
+  agentId: string;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  error: string | null;
+  provider: string;
+  model: string;
+  agentVersion: number;
+  config: unknown;
+  datasetVersion: number;
+  snapshot: unknown;
+  snapshotHash: string;
+  caseCount: number;
+  recall: number | null;
+  precision: number | null;
+  groundingPassRate: number | null;
+  invalidCitations: number | null;
+  casesPassed: number | null;
+  casesScored: number | null;
+  casesErrored: number | null;
+  costUsd: number | null;
+  durationMs: number | null;
+  createdAt: Date;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+}
+
+/** M6 — one case result of an eval run (`eval_run_results`). */
+export interface EvalRunResultRecord {
+  id: string;
+  runId: string;
+  caseId: string;
+  caseName: string;
+  status: 'scored' | 'error';
+  error: string | null;
+  kept: unknown;
+  dropped: unknown;
+  metrics: unknown;
+  passed: boolean;
+  costUsd: number | null;
+  durationMs: number;
+  tokensIn: number | null;
+  tokensOut: number | null;
+  createdAt: Date;
+}

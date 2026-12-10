@@ -5,6 +5,10 @@ import type {
   AgentVersionRecord,
   BriefRecord,
   ConventionRecord,
+  EvalCaseRecord,
+  EvalExpectationRecord,
+  EvalRunRecord,
+  EvalRunResultRecord,
   FindingRecord,
   IntentRecord,
   PrFileRecord,
@@ -40,6 +44,10 @@ export type PrIntentRow = typeof t.prIntent.$inferSelect;
 export type AgentContextDocRow = typeof t.agentContextDocs.$inferSelect;
 export type SkillContextDocRow = typeof t.skillContextDocs.$inferSelect;
 export type PrBriefRow = typeof t.prBrief.$inferSelect;
+export type EvalCaseRow = typeof t.evalCases.$inferSelect;
+export type EvalExpectationRow = typeof t.evalExpectations.$inferSelect;
+export type EvalRunRow = typeof t.evalRuns.$inferSelect;
+export type EvalRunResultRow = typeof t.evalRunResults.$inferSelect;
 
 // ---- row ⇔ record drift guard (compile-time only) ---------------------------
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -60,4 +68,8 @@ export type _RowRecordDriftGuard = [
   Assert<Same<AgentContextDocRow, AgentContextDocRecord>>,
   Assert<Same<SkillContextDocRow, SkillContextDocRecord>>,
   Assert<Same<PrBriefRow, BriefRecord>>,
+  Assert<Same<EvalCaseRow, EvalCaseRecord>>,
+  Assert<Same<EvalExpectationRow, EvalExpectationRecord>>,
+  Assert<Same<EvalRunRow, EvalRunRecord>>,
+  Assert<Same<EvalRunResultRow, EvalRunResultRecord>>,
 ];

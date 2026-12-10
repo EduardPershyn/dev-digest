@@ -11,6 +11,7 @@ import {
 } from './seed-prompts.js';
 import { SEED_AGENT_SKILLS, SEED_SKILLS } from './seed-skills.js';
 import { SEED_PR_BRIEF } from './seed-brief.js';
+import { seedEvalCases } from './seed-evals.js';
 import { intentInputHash } from '../modules/intent/helpers.js';
 
 /** Default provider/model for the built-in reviewer agents. */
@@ -26,7 +27,8 @@ const DEFAULT_MODEL = 'deepseek/deepseek-v4-flash';
  * with a few findings, the built-in agents (General + Security + Performance,
  * plus the M2 Test Quality + API Contract reviewers), all on the default
  * openrouter/deepseek-v4-flash provider+model, and the M2 built-in skills
- * linked to the two M2 agents, the M3 intent of PR #482 and its M5 PR Brief.
+ * linked to the two M2 agents, the M3 intent of PR #482, its M5 PR Brief and the M6
+ * curated eval cases of the Security Reviewer (`seed-evals.ts`).
  *
  * Later milestones populate the other tables (conventions, memory, eval, …)
  * once their features are built — they start empty here.
@@ -327,6 +329,9 @@ export async function seed(db: Db): Promise<{ workspaceId: string; userId: strin
       .filter((l): l is typeof l & { skillId: string } => l.skillId !== undefined);
     if (links.length > 0) await db.insert(t.agentSkills).values(links);
   }
+
+  // ---- M6 curated eval cases of the Security Reviewer (idempotent by case name) ----
+  await seedEvalCases(db, workspaceId);
 
   return { workspaceId, userId };
 }

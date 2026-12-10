@@ -29,7 +29,8 @@ flowchart TD
   CONV["/repos/:repoId/conventions<br/>extract · curate · create skill"]
   CTX["/repos/:repoId/context<br/>Project Context (read-only)"]
 
-  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context)"]
+  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals)"]
+  EVAL["/eval<br/>Eval Dashboard"]
   SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions · context)"]
   SETTINGS["/settings/:section<br/>API keys · models"]
 
@@ -41,6 +42,9 @@ flowchart TD
   CTX -->|"GET /repos/:id/context · /repos/:id/context/doc"| API
   AGENT & SKILL -->|"GET|PUT /agents/:id/context · /skills/:id/context"| API
   SETTINGS -->|"/settings · /providers"| API
+  AGENT -->|"/agents/:id/eval-cases · /eval-cases/:id · /eval-expectations/:id(/confirm)<br/>/agents/:id/eval-runs · /eval-runs/:id"| API
+  PR -->|"GET|POST /findings/:id/eval-case"| API
+  EVAL -->|"GET /eval-runs?limit=20"| API
 ```
 
 Cross-cutting chrome lives in `src/components/app-shell` (nav, breadcrumbs,
@@ -97,6 +101,21 @@ paths kept ticked, filter, token sum): `src/lib/project-context.ts`; hooks: `src
 (optimistic save). The Run trace drawer's Prompt assembly shows "Project Context Attached Specs"
 (`ProjectContextBlocks`), one expandable block per document from `trace.project_context`;
 older traces show the joined `specs` block as before. Labels: `messages/en/context.json`.
+
+**Eval pipeline (M6).** An accepted or dismissed finding of an agent's review shows **Turn
+into eval case** in its expanded actions (`canTurnIntoCase`); `ReviewRunAccordion` threads
+`agent_id` → `FindingsPanel` → `FindingCard`. It opens `EvalCaseDialog` (portalled modal, focus
+moved in and back on Escape): prefilled kind, file, lines, title, severity and the target case
+name, nothing saved before Save; a 409 shows the case that already holds the finding, a 422 the
+reason next to the line fields, then a link to the agent's Evals tab. The agent editor's **Evals**
+tab (`?tab=evals`, `AgentEditor/_components/EvalsTab/`) has `CasesList` (counts, **Draft** label,
+dataset version), `CaseView` (diff as text, Confirm / edit / delete expectations, rename / delete
+case), `RunHistory` (**Run eval (N)**, disabled with the reason when no case is runnable; status
+as text, metrics, versions, cost; pick two runs → **Compare**) and `RunCompare` (side by side,
+deltas older → newer, a notice when the dataset versions differ). `/eval` (sidebar SKILLS LAB →
+Eval Dashboard) lists the workspace's 20 newest runs, each linked to its agent's Evals tab. Run
+lists poll every 5 s while a run is queued or running (`EVAL_POLL_MS`). Pure rules:
+`src/lib/evals.ts`; hooks: `src/lib/hooks/evals.ts`; labels: `messages/en/eval.json`.
 
 **Form controls.** `app/globals.css` sets `color-scheme` per theme (so an open `<select>`
 list is drawn dark in the dark theme) and adds an accent border on focus for the kit's
