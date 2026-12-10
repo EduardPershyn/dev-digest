@@ -77,7 +77,3 @@ _None yet._
   real-model extraction has been run yet. If many candidates are dropped as
   `snippet-not-found`, consider numbering lines in the input and asking for a line range
   (spec Open question 4). Ref: `server/src/modules/conventions/evidence.ts`
-- **2026-12-10** — `./scripts/e2e.sh` fails 2–3 of 13 flows at "open the PR row" (`find text Add
-  rate limiting to public API endpoints click`), a different set of 04/05/10 each run; flow 02
-  passes the same click. Seen before M6 too (`e2e/test-results/*-fail.png` from 2026-12-04/05);
-  the API log shows GitHub 404s from a PR refresh during the run. Cause not investigated.
