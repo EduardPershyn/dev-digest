@@ -1,0 +1,47 @@
+import type { CSSProperties } from "react";
+
+/** Co-located styles for the Evals tab case list. */
+export const s = {
+  header: { display: "flex", alignItems: "center", gap: 10, marginBottom: 10 } satisfies CSSProperties,
+  h3: { fontSize: 15, fontWeight: 700 } satisfies CSSProperties,
+  version: { fontSize: 12, color: "var(--text-muted)" } satisfies CSSProperties,
+  muted: { fontSize: 13, color: "var(--text-muted)", padding: "8px 0" } satisfies CSSProperties,
+  error: { fontSize: 13, color: "var(--crit)" } satisfies CSSProperties,
+  table: { width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: 13 } satisfies CSSProperties,
+  th: {
+    textAlign: "left",
+    fontSize: 11.5,
+    fontWeight: 600,
+    color: "var(--text-muted)",
+    padding: "6px 8px",
+    borderBottom: "1px solid var(--border)",
+  } satisfies CSSProperties,
+  thName: { width: "38%" } satisfies CSSProperties,
+  td: { padding: "8px", borderBottom: "1px solid var(--border)", verticalAlign: "middle" } satisfies CSSProperties,
+  truncate: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } satisfies CSSProperties,
+  row: (open: boolean): CSSProperties => ({ background: open ? "var(--bg-elevated)" : "transparent" }),
+  nameBtn: {
+    background: "none",
+    border: "none",
+    padding: 0,
+    cursor: "pointer",
+    color: "var(--accent)",
+    fontWeight: 600,
+    fontSize: 13,
+    maxWidth: "100%",
+    textAlign: "left",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    display: "block",
+  } satisfies CSSProperties,
+  num: { fontVariantNumeric: "tabular-nums" } satisfies CSSProperties,
+  draft: {
+    fontSize: 11,
+    fontWeight: 600,
+    color: "var(--warn)",
+    background: "var(--warn-bg)",
+    padding: "1px 8px",
+    borderRadius: 4,
+  } satisfies CSSProperties,
+} as const;

@@ -11,6 +11,13 @@ export const s = {
     overflow: "hidden",
     background: "var(--bg-elevated)",
   } satisfies CSSProperties,
+  /** M5 — the card a brief link opened (G-7). The scroll margin clears the sticky PR header
+      (144 px) and a sticky Smart Diff group header. */
+  fileCardFocus: {
+    outline: "2px solid var(--accent)",
+    outlineOffset: 1,
+    scrollMarginTop: 200,
+  } satisfies CSSProperties,
   fileHeader: {
     display: "flex",
     alignItems: "center",
@@ -80,6 +87,12 @@ export function lineRowFor(kind: Line["kind"]): CSSProperties {
   const background = kind === "add" ? "var(--code-add)" : kind === "del" ? "var(--code-del)" : "transparent";
   return { display: "flex", alignItems: "stretch", fontSize: 13, lineHeight: "20px", background };
 }
+
+/** M5 — the line a brief link points at (AC-8): an accent bar over the row's own colour. */
+export const focusLineStyle: CSSProperties = {
+  boxShadow: "inset 3px 0 0 var(--accent)",
+  backgroundImage: "linear-gradient(var(--accent-bg), var(--accent-bg))",
+};
 
 /** Gutter sign colour per line kind. */
 export function lineSignFor(kind: Line["kind"]): CSSProperties {

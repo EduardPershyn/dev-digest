@@ -40,6 +40,13 @@ export class ConfigError extends AppError {
   }
 }
 
+/** 413 — the input is larger than a stated cap (e.g. an eval case diff snapshot, SPEC-03 NFR-4). */
+export class PayloadTooLargeError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super('payload_too_large', message, 413, details);
+  }
+}
+
 /** 409 — the request conflicts with existing state (e.g. a duplicate unique name). */
 export class ConflictError extends AppError {
   constructor(message: string, details?: unknown) {

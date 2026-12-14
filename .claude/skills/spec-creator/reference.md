@@ -23,7 +23,7 @@ route", "the `get_onboarding` MCP tool".
 
 Line format:
 `- AC-1 <EARS sentence> (covers R1, US-1) — Verify: <unit | integration | e2e | manual>: <what is observed>`
-`implementation-planner` later writes the command in the Plan's Verification table; nobody but
+`implementation-planner` later writes the command in the plan's Verification table; nobody but
 `spec-creator` rewrites the sentence.
 
 ### Vague → testable

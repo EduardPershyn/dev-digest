@@ -1,0 +1,29 @@
+diff --git a/server/src/modules/brief/helpers.ts b/server/src/modules/brief/helpers.ts
+--- a/server/src/modules/brief/helpers.ts
++++ b/server/src/modules/brief/helpers.ts
+@@ -14,6 +14,9 @@ import {
+   type SmartDiffRole,
+ } from '@devdigest/shared';
+ import { wrapUntrusted } from '@devdigest/reviewer-core';
++import { eq } from 'drizzle-orm';
++import type { Db } from '../../db/client.js';
++import * as t from '../../db/schema.js';
+ import type { BriefRecord, PullRecord } from '../_shared/records.js';
+ import { classifyFile } from '../smart-diff/helpers.js';
+ import {
+@@ -184,6 +187,16 @@ export function issuesFromSources(sources: readonly IntentSource[]): BriefIssue[] {
+     .map((s) => ({ ref: s.ref, title: s.title ? s.title.slice(0, MAX_ISSUE_TITLE_CHARS) : null }));
+ }
+ 
++/** The repo's default branch, shown in the brief header. */
++export async function defaultBranchOf(db: Db, repoId: string): Promise<string> {
++  const [row] = await db
++    .select({ branch: t.repos.defaultBranch })
++    .from(t.repos)
++    .where(eq(t.repos.id, repoId));
++  return row?.branch ?? 'main';
++}
++
+ /** Each path once, in agent order (R18, EC-21); `text: null` documents are missing. */
+ export function mergeDocPaths(
+   perAgent: ReadonlyArray<ReadonlyArray<{ path: string; text: string | null }>>,

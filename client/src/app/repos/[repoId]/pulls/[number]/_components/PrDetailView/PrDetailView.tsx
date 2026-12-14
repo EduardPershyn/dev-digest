@@ -28,6 +28,7 @@ import { useActiveRepo, useRepoNotFound } from "@/lib/repo-context";
 import { ApiError } from "@/lib/api";
 import { githubPrUrl } from "@/lib/github-urls";
 import type { FindingRecord } from "@devdigest/shared";
+import { openFileParams, parseFocusLine, prPageUrl } from "./helpers";
 
 export function PrDetailView() {
   const params = useParams<{ repoId: string; number: string }>();
@@ -61,13 +62,13 @@ export function PrDetailView() {
 
   const tab = search.get("tab") ?? "overview";
   const traceRunId = search.get("trace");
-  const setParam = (key: string, val: string | null) => {
-    const sp = new URLSearchParams(search.toString());
-    if (val == null) sp.delete(key);
-    else sp.set(key, val);
-    router.replace(`/repos/${repoId}/pulls/${number}${sp.toString() ? `?${sp.toString()}` : ""}`);
-  };
+  // One replace per change, so a multi-key change (tab + file + line) is one navigation.
+  const setParams = (updates: Record<string, string | null>) =>
+    router.replace(prPageUrl(`/repos/${repoId}/pulls/${number}`, search.toString(), updates));
+  const setParam = (key: string, val: string | null) => setParams({ [key]: val });
   const setTab = (t: string) => setParam("tab", t);
+  // M5 — a brief's Review focus item or risk reference opens Files changed at that file.
+  const openFile = (path: string, line: number | null) => setParams(openFileParams(path, line));
 
   // Reviews come newest-first; each is its own run (grouped into accordions).
   const runs = reviews ?? [];
@@ -146,6 +147,7 @@ export function PrDetailView() {
             repoFullName={repoFullName}
             defaultBranch={activeRepo?.default_branch ?? null}
             prBody={pr.body}
+            onOpenFile={openFile}
           />
         )}
 
@@ -181,6 +183,8 @@ export function PrDetailView() {
             prId={prId}
             files={pr.files}
             canComment={pr.status === "open"}
+            focusFile={search.get("file")}
+            focusLine={parseFocusLine(search.get("line"))}
           />
         )}
       </div>

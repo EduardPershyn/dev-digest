@@ -12,16 +12,20 @@ import { type DiffCommentApi } from "../comments";
 import { type DiffFindingApi } from "../findings";
 import { s } from "../styles";
 import { FileCard } from "../FileCard";
+import type { DiffFocus } from "../FileCard/FileCard";
 
 export function DiffViewer({
   files,
   commenting,
   findings,
+  focus,
 }: {
   files: PrFile[];
   commenting?: DiffCommentApi;
   /** M3 — review findings rendered inside the diff (optional). */
   findings?: DiffFindingApi;
+  /** M5 — the file (and line) to open and scroll to (optional). */
+  focus?: DiffFocus | null;
 }) {
   const t = useTranslations("shell");
   if (!files || files.length === 0) {
@@ -30,7 +34,7 @@ export function DiffViewer({
   return (
     <div style={s.list}>
       {files.map((f, i) => (
-        <FileCard key={i} file={f} commenting={commenting} findings={findings} />
+        <FileCard key={i} file={f} commenting={commenting} findings={findings} focus={focus} />
       ))}
     </div>
   );

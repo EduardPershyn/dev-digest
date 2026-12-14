@@ -10,8 +10,8 @@ it, so a new skill gets an entry there. "Load when" below is the same in words.
 
 | Skill | Scope | Description | Load when |
 |-------|-------|-------------|-----------|
-| [spec-creator](spec-creator/SKILL.md) | Flow | Manual `/spec-creator`: writes a spec's Specification (EARS criteria, edge cases, NFRs, module interactions, provenance, untrusted inputs), analyses designs for gaps, asks the owner; can only write spec files | The owner types `/spec-creator` to spec a feature or change what a spec asks for |
-| [implementation-planner](implementation-planner/SKILL.md) | Flow | Implementation Planner: reviews an approved spec's requirements and recommends improvements, asks single-agent or multi-agent, writes the Plan part (workflow, design, steps, verification), stops; no specification work | The owner asks to plan or re-plan an approved spec |
+| [spec-creator](spec-creator/SKILL.md) | Flow | Manual `/spec-creator`: writes a spec (EARS criteria, edge cases, NFRs, module interactions, provenance, untrusted inputs), analyses designs for gaps, asks the owner; can only write spec files, never plans | The owner types `/spec-creator` to spec a feature or change what a spec asks for |
+| [implementation-planner](implementation-planner/SKILL.md) | Flow | Implementation Planner: reviews an approved spec's requirements and recommends improvements, asks single-agent or multi-agent, writes the plan file `<spec>.plan.md` (workflow, design, steps, verification), stops; no specification work | The owner asks to plan or re-plan an approved spec |
 | [implement-spec](implement-spec/SKILL.md) | Flow | Carries out a spec: code, checks, review, fixes, result docs | The owner says to implement, continue or fix a spec; new session |
 | [onion-architecture](onion-architecture/SKILL.md) | Backend | Onion layering for server/ + reviewer-core: rings, ports/adapters, `pnpm lint:arch` | Adding, moving or reviewing code in `server/src` or `reviewer-core/src`; `lint:arch` fails |
 | [fastify-best-practices](fastify-best-practices/SKILL.md) | Backend | Fastify routes, plugins, JSON-schema validation, error handling | Routes, plugins, hooks, `app.ts`, `server/src/platform/` |
@@ -21,6 +21,7 @@ it, so a new skill gets an entry there. "Load when" below is the same in words.
 | [react-best-practices](react-best-practices/SKILL.md) | Frontend | React anti-patterns, state management, hooks rules | Components, hooks and state in `client/` |
 | [frontend-ui-architecture](frontend-ui-architecture/SKILL.md) | Frontend | Where code lives in React 19 + Next.js App Router: structure, components, logic layering, server/client boundaries, data access (v1.0.0) | Deciding where client code belongs; reviewing client structure |
 | [react-testing-library](react-testing-library/SKILL.md) | Frontend | General-purpose React Testing Library guide with Vitest | Writing or changing client tests |
+| [unit-testing](unit-testing/SKILL.md) | Full-stack | Rules for regular `*.test.ts(x)`: fixed clock, cleanup after each test, mock only I/O, fake LLM provider, no snapshots of dynamic output, a comment before each assertion | Writing, changing or reviewing a `*.test.ts(x)` (not `*.it.test.ts`, not e2e) |
 | [zod](zod/SKILL.md) | Full-stack | Zod schema validation, parsing, error handling, type inference | Contracts in `vendor/shared`, any schema |
 | [typescript-expert](typescript-expert/SKILL.md) | Full-stack | Type-level programming, performance, tooling, migrations | `tsconfig`, type-level problems, `as any`, `@ts-…` |
 | [security](security/SKILL.md) | Full-stack | OWASP Top 10:2025, auth, injection, uploads, secrets | Routes, adapters, scripts, workflows, env, untrusted input, process spawning |

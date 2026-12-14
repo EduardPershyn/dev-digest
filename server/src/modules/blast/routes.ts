@@ -4,7 +4,7 @@ import { BlastRadiusResponse } from '@devdigest/shared';
 import { getContext } from '../_shared/context.js';
 import { IdParams } from '../_shared/schemas.js';
 import type { Container } from '../../platform/container.js';
-import { BlastService } from './service.js';
+import type { BlastService } from './service.js';
 
 /**
  * blast module (M4, specs/M4-blast-radius.md).
@@ -12,9 +12,9 @@ import { BlastService } from './service.js';
  *                          symbols the PR changes, read from the stored index. No model call.
  */
 
-/** Module wiring — the only place the blast module turns the Container into ports. */
+/** Module wiring — the container's shared instance (the brief module reads it too). */
 export function buildBlastService(c: Container): BlastService {
-  return new BlastService({ source: c.reviewRepo, index: c.repoIntel });
+  return c.blastService;
 }
 
 export default async function blastRoutes(appBase: FastifyInstance) {

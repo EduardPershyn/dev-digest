@@ -31,6 +31,8 @@ export const NAV: NavGroup[] = [
     items: [
       { key: "skills", label: "Skills", icon: "Sparkles", href: "/skills", gKey: "s" },
       { key: "agents", label: "Agents", icon: "Cpu", href: "/agents", gKey: "a" },
+      // M6 — recent eval runs of every agent (specs/M6-eval-pipeline.md, AC-30/31). No g-shortcut.
+      { key: "eval", label: "Eval Dashboard", icon: "BarChart", href: "/eval" },
       {
         key: "conventions",
         label: "Conventions",

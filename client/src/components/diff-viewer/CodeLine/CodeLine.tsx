@@ -10,7 +10,7 @@ import type { FindingRecord } from "@devdigest/shared";
 import { commentTargetFor, type CommentThread, type DiffCommentApi, cs } from "../comments";
 import { type Line } from "../helpers";
 import { type DiffFindingApi, lineMark } from "../findings";
-import { s, fs, lineRowFor, lineSignFor, findingStripFor } from "../styles";
+import { s, fs, lineRowFor, lineSignFor, findingStripFor, focusLineStyle } from "../styles";
 import { CommentThreadView } from "../CommentThreadView";
 import { InlineComposer } from "../InlineComposer";
 
@@ -21,6 +21,7 @@ export function CodeLine({
   commenting,
   lineFindings,
   findings,
+  highlight,
 }: {
   ln: Line;
   path: string;
@@ -29,6 +30,8 @@ export function CodeLine({
   /** Review findings anchored to this line (dismissed included). */
   lineFindings?: FindingRecord[];
   findings?: DiffFindingApi;
+  /** M5 — the line a brief link points at (AC-8). */
+  highlight?: boolean;
 }) {
   const [hover, setHover] = React.useState(false);
   const [composing, setComposing] = React.useState(false);
@@ -55,8 +58,13 @@ export function CodeLine({
       onMouseLeave={() => setHover(false)}
     >
       <div
-        style={mark ? { ...lineRowFor(ln.kind), ...findingStripFor(SEV[mark].c) } : lineRowFor(ln.kind)}
+        style={{
+          ...lineRowFor(ln.kind),
+          ...(mark ? findingStripFor(SEV[mark].c) : {}),
+          ...(highlight ? focusLineStyle : {}),
+        }}
         data-finding-mark={mark ?? undefined}
+        data-focus-line={highlight ? ln.newNo ?? undefined : undefined}
       >
         <span className="mono tnum" style={{ ...s.lineNo, position: "relative" }}>
           {showAdd && target && (

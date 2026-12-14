@@ -45,6 +45,7 @@ import { loadPromptTemplate } from './prompts.js';
 import { listContainedDir, readContainedFile } from './contained-read.js';
 import { ContextService } from '../modules/context/service.js';
 import { ContextRepository } from '../modules/context/repository.js';
+import { BlastService } from '../modules/blast/service.js';
 
 /**
  * DI container. One per app instance. Holds config, db, the JobRunner,
@@ -97,6 +98,7 @@ export class Container {
   private _priceBook?: PriceBook;
   private _intentService?: IntentService;
   private _contextService?: ContextService;
+  private _blastService?: BlastService;
 
   constructor(config: AppConfig, db: Db, private overrides: ContainerOverrides = {}) {
     this.config = config;
@@ -215,6 +217,14 @@ export class Container {
       globs: this.config.projectContextGlobs,
     });
     return this._contextService;
+  }
+
+  /**
+   * M4 — Blast Radius, one read of the stored index. Shared so the blast route and the
+   * M5 brief module use one instance without the brief reaching into `blast/`.
+   */
+  get blastService(): BlastService {
+    return (this._blastService ??= new BlastService({ source: this.reviewRepo, index: this.repoIntel }));
   }
 
   /** Import-graph builder (dependency-cruiser). T3 indexer pipeline only. */

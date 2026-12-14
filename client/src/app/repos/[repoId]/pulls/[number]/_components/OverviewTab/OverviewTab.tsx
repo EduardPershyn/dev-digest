@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SectionLabel } from "@devdigest/ui";
-import { BlastRadius } from "../BlastRadius";
+import { PrBriefSection } from "../PrBriefSection";
 import { s } from "./styles";
 
 interface OverviewTabProps {
@@ -11,17 +11,21 @@ interface OverviewTabProps {
   repoFullName: string | null;
   defaultBranch: string | null;
   prBody: string | null | undefined;
+  /** Open a file (and line) on Files changed. */
+  onOpenFile: (path: string, line: number | null) => void;
 }
 
-export function OverviewTab({ prId, repoId, repoFullName, defaultBranch, prBody }: OverviewTabProps) {
+/** Overview: the PR Brief (with Intent and Blast Radius inside it), then the Description (G-8). */
+export function OverviewTab({ prId, repoId, repoFullName, defaultBranch, prBody, onOpenFile }: OverviewTabProps) {
   return (
     <>
       {prId && (
-        <BlastRadius
+        <PrBriefSection
           prId={prId}
           repoId={repoId}
           repoFullName={repoFullName}
           defaultBranch={defaultBranch}
+          onOpenFile={onOpenFile}
         />
       )}
       {prBody && (

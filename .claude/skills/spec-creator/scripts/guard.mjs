@@ -4,7 +4,8 @@
 //
 // Allows a file write only to a Markdown file directly inside a spec directory:
 //   specs/*.md, server/specs/*.md, client/specs/*.md, reviewer-core/specs/*.md, mcp/specs/*.md
-// e2e/specs/ holds runnable flows, not specs, so it is not allowed.
+// e2e/specs/ holds runnable flows, not specs, so it is not allowed. A plan (*.plan.md, including
+// TEMPLATE.plan.md) belongs to implementation-planner, so it is not allowed either.
 // Allows an MCP tool only when its name says it reads (get/list/read/search/query/describe).
 // Anything else, and any input it cannot parse, is denied (fail closed).
 
@@ -13,6 +14,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'nod
 import { fileURLToPath } from 'node:url';
 
 export const SPEC_FILE = /^(specs|server\/specs|client\/specs|reviewer-core\/specs|mcp\/specs)\/[^/]+\.md$/;
+const PLAN_FILE = /\.plan\.md$/i;
 const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const READ_ONLY_MCP = /^mcp__.+__(get|list|read|search|query|describe)(_|$)/;
 
@@ -20,7 +22,7 @@ const deny = (reason) => ({
   hookSpecificOutput: {
     hookEventName: 'PreToolUse',
     permissionDecision: 'deny',
-    permissionDecisionReason: `spec-creator may only write spec files (specs/*.md or <server|client|reviewer-core|mcp>/specs/*.md). ${reason}`,
+    permissionDecisionReason: `spec-creator may only write spec files (specs/*.md or <server|client|reviewer-core|mcp>/specs/*.md, not *.plan.md). ${reason}`,
   },
 });
 
@@ -53,6 +55,7 @@ export function decide(input, root) {
   const target = realish(isAbsolute(raw) ? raw : resolve(base, raw));
   const rel = relative(realpathSync(root), target).split(sep).join('/');
   if (rel.startsWith('../') || isAbsolute(rel)) return deny(`${raw} is outside the repository.`);
+  if (PLAN_FILE.test(rel)) return deny(`${rel} is a plan; implementation-planner writes plans.`);
   return SPEC_FILE.test(rel) ? null : deny(`${rel} is not a spec file.`);
 }
 

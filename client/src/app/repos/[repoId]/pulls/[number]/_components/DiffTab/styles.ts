@@ -28,6 +28,20 @@ export const s = {
     border: "1px solid var(--border)",
   } satisfies CSSProperties,
   notReviewed: { fontSize: 12.5, color: "var(--text-muted)", fontStyle: "italic" } satisfies CSSProperties,
+  /** M5 — a brief link to a file outside this PR's diff (AC-26). */
+  notInDiff: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+    padding: "8px 12px",
+    marginBottom: 14,
+    borderRadius: 6,
+    background: "var(--warn-bg)",
+    fontSize: 13,
+    color: "var(--text-secondary)",
+  } satisfies CSSProperties,
+  notInDiffPath: { fontSize: 12.5, color: "var(--text-primary)" } satisfies CSSProperties,
   /** Group header row: sticky inside `<main overflow:auto>`; sits under the sticky PR header. */
   groupHeader: {
     position: "sticky",

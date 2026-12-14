@@ -25,10 +25,19 @@
       "precision": "Precision",
       "citation": "Citation",
       "pass": "Pass",
-      "cost": "Cost"
+      "cost": "Cost",
+      "agent": "Agent",
+      "status": "Status",
+      "model": "Model",
+      "agentVersion": "Agent version",
+      "datasetVersion": "Dataset version",
+      "grounding": "Grounding",
+      "passed": "Passed"
     },
     "pass": "pass",
-    "fail": "fail"
+    "fail": "fail",
+    "subtitle": "The {limit} most recent eval runs of every agent in this workspace.",
+    "loadError": "Could not load eval runs: {message}"
   },
   "caseEditor": {
     "newCase": "New eval case",
@@ -71,7 +80,96 @@
     "run": "Run",
     "running": "Running…",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "datasetVersion": "Dataset v{version}",
+    "draft": "Draft",
+    "sourceSeed": "seed",
+    "sourceDeleted": "deleted",
+    "casesColumns": {
+      "name": "Name",
+      "sourcePr": "Source PR",
+      "mustFind": "Must find",
+      "mustNotFlag": "Must not flag",
+      "state": "State"
+    },
+    "case": {
+      "back": "Back to cases",
+      "loading": "Loading case…",
+      "name": "Case name",
+      "rename": "Rename",
+      "nameRequired": "The name can't be empty.",
+      "deleteCase": "Delete case",
+      "deleteConfirm": "Delete the eval case \"{name}\" and all its expectations?",
+      "headSha": "Head commit {sha}",
+      "diff": "Diff snapshot",
+      "description": "PR description",
+      "expectations": "Expectations",
+      "noExpectations": "No expectations.",
+      "columns": {
+        "kind": "Kind",
+        "file": "File",
+        "lines": "Lines",
+        "title": "Title",
+        "status": "Status",
+        "source": "Source",
+        "actions": "Actions"
+      },
+      "statusDraft": "Draft",
+      "statusConfirmed": "Confirmed",
+      "sourceFinding": "finding",
+      "confirm": "Confirm",
+      "save": "Save",
+      "cancel": "Cancel",
+      "startLine": "Start line",
+      "endLine": "End line",
+      "deleteExpectationConfirm": "Delete this expectation?"
+    },
+    "runs": {
+      "heading": "Run history",
+      "loading": "Loading runs…",
+      "empty": "No runs yet.",
+      "noRunnable": "Confirm at least one expectation to run an eval.",
+      "compare": "Compare",
+      "compareHint": "Select two runs to compare.",
+      "select": "Select the run from {when}",
+      "columns": {
+        "select": "Select",
+        "ranAt": "Ran at",
+        "status": "Status",
+        "model": "Model",
+        "agentVersion": "Agent",
+        "datasetVersion": "Dataset",
+        "recall": "Recall",
+        "precision": "Precision",
+        "grounding": "Grounding",
+        "passed": "Passed",
+        "cost": "Cost"
+      },
+      "version": "v{version}",
+      "invalidCitations": "{count} invalid",
+      "passed": "{passed}/{total}",
+      "errored": "{count} errored"
+    },
+    "compare": {
+      "title": "Compare runs",
+      "close": "Close",
+      "metric": "Metric",
+      "older": "Older · {when}",
+      "newer": "Newer · {when}",
+      "change": "Change",
+      "datasetsDiffer": "The two runs used different datasets (v{older} and v{newer}), so their metrics are not directly comparable.",
+      "rows": {
+        "model": "Model",
+        "agentVersion": "Agent version",
+        "datasetVersion": "Dataset version",
+        "cost": "Cost",
+        "recall": "Recall",
+        "precision": "Precision",
+        "grounding": "Grounding",
+        "invalidCitations": "Invalid citations",
+        "passed": "Passed cases"
+      }
+    }
   },
   "page": {
     "crumbSkillsLab": "Skills Lab",
@@ -80,5 +178,40 @@
     "crumbEvals": "Evals",
     "crumbNewCase": "New case",
     "crumbEvalCase": "Eval case"
+  },
+  "fromFinding": {
+    "title": "Turn into eval case",
+    "subtitle": "Review the expected result. Nothing is saved until you click Save.",
+    "loading": "Loading the target case…",
+    "loadError": "Could not load the target case: {message}",
+    "kind": "Expectation",
+    "kinds": {
+      "must_find": "Must find",
+      "must_not_flag": "Must not flag"
+    },
+    "draftHint": "A must-not-flag expectation is saved as a draft. Confirm it in the agent's Evals tab before runs use it.",
+    "file": "File",
+    "startLine": "Start line",
+    "endLine": "End line",
+    "lineOrder": "The start line must not be after the end line.",
+    "titleLabel": "Title",
+    "severity": "Severity",
+    "caseName": "Case name",
+    "joinsCase": "Joins case {name}",
+    "newCaseHint": "A new case is created for this PR at its current head commit.",
+    "alreadyIn": "This finding is already in case {name}.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "saved": "Saved to case {name}.",
+    "savedDraft": "Saved as a draft in case {name}.",
+    "openEvals": "Open the agent's Evals tab"
+  },
+  "status": {
+    "queued": "Queued",
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
   }
 }

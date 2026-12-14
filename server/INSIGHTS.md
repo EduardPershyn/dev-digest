@@ -86,6 +86,11 @@ _None yet._
 - **2026-11-27** — `pnpm db:generate` gives a migration a random name. Rename the `.sql` file to
   `00NN_<slug>.sql` and change its `tag` in `meta/_journal.json` to match, in the same change.
   Ref: `server/src/db/migrations/0013_intent_layer.sql`, `meta/_journal.json`
+- **2026-12-05** — A per-route `config: { rateLimit: … }` does nothing in tests: `buildApp` registers
+  `@fastify/rate-limit` only when `nodeEnv !== 'test'`. A 429 test must build its app with
+  `nodeEnv: 'production'`. Pino is also silent in tests, so to assert a log line call
+  `build<Feature>Service(app.container)` directly with a capture logger.
+  Ref: `server/src/app.ts:109`, `server/test/brief.it.test.ts` (NFR-5, AC-22)
 
 ## Recurring Errors & Fixes
 

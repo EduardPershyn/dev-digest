@@ -13,6 +13,8 @@ import smartDiff from './smart-diff/routes.js';
 import blast from './blast/routes.js';
 import repoIntel from './repo-intel/routes.js';
 import context from './context/routes.js';
+import brief from './brief/routes.js';
+import evals from './evals/routes.js';
 
 /**
  * Module registry. Each feature module is a Fastify plugin in
@@ -42,4 +44,6 @@ export const modules: Record<string, FastifyPluginAsync> = {
   blast,
   repoIntel,
   context,
+  brief,
+  evals,
 };

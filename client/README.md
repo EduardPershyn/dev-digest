@@ -29,18 +29,22 @@ flowchart TD
   CONV["/repos/:repoId/conventions<br/>extract · curate · create skill"]
   CTX["/repos/:repoId/context<br/>Project Context (read-only)"]
 
-  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context)"]
+  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals)"]
+  EVAL["/eval<br/>Eval Dashboard"]
   SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions · context)"]
   SETTINGS["/settings/:section<br/>API keys · models"]
 
   PULLS -->|"GET /repos/:id/pulls · /repos/:id/index-state"| API
-  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/comments<br/>POST /pulls/:id/review · /findings/:id/(accept|dismiss)"| API
+  PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/brief · /pulls/:id/comments<br/>POST /pulls/:id/review · /pulls/:id/brief · /findings/:id/(accept|dismiss)"| API
   AGENTS -->|"/agents · /agents/:id · /agents/:id/skills"| API
   SKILLS -->|"/skills · /skills/:id · /skills/:id/versions<br/>POST /skills/import/preview"| API
   CONV -->|"/repos/:id/conventions · POST …/extract · PUT …/conventions/:cid<br/>POST …/skill-draft · POST /skills"| API
   CTX -->|"GET /repos/:id/context · /repos/:id/context/doc"| API
   AGENT & SKILL -->|"GET|PUT /agents/:id/context · /skills/:id/context"| API
   SETTINGS -->|"/settings · /providers"| API
+  AGENT -->|"/agents/:id/eval-cases · /eval-cases/:id · /eval-expectations/:id(/confirm)<br/>/agents/:id/eval-runs · /eval-runs/:id"| API
+  PR -->|"GET|POST /findings/:id/eval-case"| API
+  EVAL -->|"GET /eval-runs?limit=20"| API
 ```
 
 Cross-cutting chrome lives in `src/components/app-shell` (nav, breadcrumbs,
@@ -67,11 +71,24 @@ rule edit, evidence linked to GitHub at the cited lines) and opens
 `src/lib/hooks/conventions.ts` (optimistic status / rule). Pure rules:
 `src/lib/conventions.ts`.
 
-**Blast radius (M4).** `BlastRadius` on the PR Overview tab (above the description) shows what depends
+**Blast radius (M4).** `BlastRadius` on the PR Overview tab (inside the PR Brief, or below it when no brief is shown) shows what depends
 on the changed symbols: counts, one collapsible group per symbol, callers linked to GitHub at the
 indexed commit, endpoints and crons apart. A degraded map adds a status with its reason and a Resync
 button (`useBlastResync`: POST, poll index-state until `updatedAt` moves or 60 s pass, refetch).
 Hooks: `src/lib/hooks/blast.ts`; labels: `messages/en/blast.json`.
+
+**PR Brief (M5).** `PrBriefSection` opens the PR Overview tab, above the description. With no
+brief it offers Generate; while one is generated it shows a skeleton and keeps both buttons
+disabled. A brief shows the latest review verdict, the summary, a notice of every source that was
+missing, partial or shortened, the IntentCard, the Blast Radius map, Risk areas (severity icon and
+label, first file ref, expandable explanation) and Review focus (`path:line — reason` buttons), plus
+model, tokens and cost. A brief for an older head SHA gets a "Stale" badge; Refresh brief makes a
+new one. Clicking a file ref or focus item calls `onOpenFile`, and `PrDetailView` replaces the URL
+once with `tab=diff&file=…&line=…` (`PrDetailView/helpers.ts`). `DiffTab` reads them back
+(`focusFile`, `focusLine`): the group and card holding the file open, the card is outlined and
+scrolled to, and the new-side line, if it is in a hunk, is highlighted (`data-focus-line`). A path
+outside the PR's files shows "File not in this PR's diff" and focuses nothing. Hooks:
+`src/lib/hooks/brief.ts`; labels: `messages/en/brief.json`.
 
 **Project Context (M5).** `/repos/:repoId/context` (sidebar SKILLS LAB → Project Context) is a
 read-only browser: the repository's documents, a rendered preview with token count, and the agents
@@ -84,6 +101,21 @@ paths kept ticked, filter, token sum): `src/lib/project-context.ts`; hooks: `src
 (optimistic save). The Run trace drawer's Prompt assembly shows "Project Context Attached Specs"
 (`ProjectContextBlocks`), one expandable block per document from `trace.project_context`;
 older traces show the joined `specs` block as before. Labels: `messages/en/context.json`.
+
+**Eval pipeline (M6).** An accepted or dismissed finding of an agent's review shows **Turn
+into eval case** in its expanded actions (`canTurnIntoCase`); `ReviewRunAccordion` threads
+`agent_id` → `FindingsPanel` → `FindingCard`. It opens `EvalCaseDialog` (portalled modal, focus
+moved in and back on Escape): prefilled kind, file, lines, title, severity and the target case
+name, nothing saved before Save; a 409 shows the case that already holds the finding, a 422 the
+reason next to the line fields, then a link to the agent's Evals tab. The agent editor's **Evals**
+tab (`?tab=evals`, `AgentEditor/_components/EvalsTab/`) has `CasesList` (counts, **Draft** label,
+dataset version), `CaseView` (diff as text, Confirm / edit / delete expectations, rename / delete
+case), `RunHistory` (**Run eval (N)**, disabled with the reason when no case is runnable; status
+as text, metrics, versions, cost; pick two runs → **Compare**) and `RunCompare` (side by side,
+deltas older → newer, a notice when the dataset versions differ). `/eval` (sidebar SKILLS LAB →
+Eval Dashboard) lists the workspace's 20 newest runs, each linked to its agent's Evals tab. Run
+lists poll every 5 s while a run is queued or running (`EVAL_POLL_MS`). Pure rules:
+`src/lib/evals.ts`; hooks: `src/lib/hooks/evals.ts`; labels: `messages/en/eval.json`.
 
 **Form controls.** `app/globals.css` sets `color-scheme` per theme (so an open `<select>`
 list is drawn dark in the dark theme) and adds an accent border on focus for the kit's

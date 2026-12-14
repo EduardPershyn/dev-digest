@@ -1,0 +1,22 @@
+diff --git a/server/src/modules/brief/helpers.ts b/server/src/modules/brief/helpers.ts
+--- a/server/src/modules/brief/helpers.ts
++++ b/server/src/modules/brief/helpers.ts
+@@ -128,14 +128,14 @@ export function hunkInfo(patch: string | null): { headers: string[]; ranges: LineRange[] } {
+  */
+ export function fileStatus(patch: string | null): FileStatus {
+   if (!patch) return 'unknown';
+-  const hunks = patch
++  const parsedHunks = patch
+     .split('\n')
+     .filter((l) => l.startsWith('@@ '))
+     .map((l) => HUNK_RE.exec(l))
+     .filter((m): m is RegExpExecArray => m !== null);
+-  if (hunks.length === 0) return 'unknown';
+-  const first = hunks[0]!;
++  if (parsedHunks.length === 0) return 'unknown';
++  const first = parsedHunks[0]!;
+   if (first[1] === '0' && first[2] === '0') return 'added';
+-  if (hunks.every((m) => m[3] === '0' && m[4] === '0')) return 'removed';
++  if (parsedHunks.every((m) => m[3] === '0' && m[4] === '0')) return 'removed';
+   return 'modified';
+ }
