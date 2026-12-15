@@ -15,6 +15,7 @@ import repoIntel from './repo-intel/routes.js';
 import context from './context/routes.js';
 import brief from './brief/routes.js';
 import evals from './evals/routes.js';
+import multiAgent from './multi-agent/routes.js';
 import ci from './ci/routes.js';
 
 /**
@@ -47,5 +48,6 @@ export const modules: Record<string, FastifyPluginAsync> = {
   context,
   brief,
   evals,
+  multiAgent,
   ci,
 };

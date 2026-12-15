@@ -73,7 +73,10 @@ skill's `PRUNE.md`. No session notes. Entry format:
 
 ## Recurring Errors & Fixes
 
-_None yet._
+- **2026-12-15** — `sh: 1: tsc: not found` / `Command "vitest" not found` in a fresh git worktree
+  (e.g. `~/emdash/worktrees/…`): worktrees share no `node_modules`. Install per package before any
+  check: `pnpm install --frozen-lockfile` in `server/` and `client/`, `npm ci` in `reviewer-core/`
+  (server typecheck needs it), `mcp/` and `e2e/`. Ref: root `CLAUDE.md` (Commands)
 
 ## Open Questions
 

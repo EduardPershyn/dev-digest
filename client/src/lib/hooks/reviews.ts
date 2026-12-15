@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, API_BASE } from "../api";
 import { notify } from "../toast";
 import { intentKeys } from "./intent";
+import { multiAgentKeys } from "./multi-agent";
 import type {
   FindingActionKind,
   PrReviewComment,
@@ -163,18 +164,21 @@ export function useCreatePrComment(prId: string | null | undefined) {
   });
 }
 
-// ---- Run a review (all enabled agents or a specific agent) ----
+// ---- Run a review (a set of agents, all enabled agents or a specific agent) ----
 export interface RunReviewInput {
   prId: string;
   agentId?: string;
   all?: boolean;
+  /** SPEC-04: the checked agents; wins over `agentId` / `all` on the server. */
+  agentIds?: string[];
 }
 
 export function useRunReview() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ prId, agentId, all }: RunReviewInput) =>
+    mutationFn: ({ prId, agentId, all, agentIds }: RunReviewInput) =>
       api.post<ReviewRunResponse>(`/pulls/${prId}/review`, {
+        ...(agentIds ? { agentIds } : {}),
         ...(agentId ? { agentId } : {}),
         ...(all ? { all } : {}),
       }),
@@ -209,6 +213,8 @@ export function useFindingAction() {
         qc.invalidateQueries({ queryKey: reviewKeys.reviews(prId) });
         qc.invalidateQueries({ queryKey: reviewKeys.smartDiff(prId) });
       }
+      // SPEC-04 AC-24: the results page shows the new accepted / dismissed state.
+      qc.invalidateQueries({ queryKey: multiAgentKeys.all });
     },
   });
 }

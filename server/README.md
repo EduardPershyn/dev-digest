@@ -74,6 +74,7 @@ flowchart TB
     smartDiff["smart-diff (M3)<br/>/pulls/:id/smart-diff"]
     blast["blast (M4)<br/>/pulls/:id/blast"]
     brief["brief (M5)<br/>/pulls/:id/brief"]
+    multiAgent["multi-agent (M7)<br/>/multi-agent/runs/:id · /multi-agent/estimates"]
   end
   subgraph Agents["Agents & skills"]
     agents["agents<br/>/agents · /agents/:id · /agents/:id/skills"]
@@ -519,6 +520,38 @@ contracts `contracts/evals.ts`, byte-identical in both `@devdigest/shared` copie
 - **`pnpm verify:l06`** runs `evals-contracts`, `evals-scoring`, `evals-executor` and
   `evals-smoke.it` (skips with "Docker not available" when there is no Docker): no key, network
   or model.
+
+## Multi-Agent Review (M7)
+
+Several reviewer agents on one PR, grouped into one parent run. Spec:
+`../specs/multi-agent-review.md` (SPEC-04). Runs start through the reviews module; the read side
+is `modules/multi-agent/`. No migration: the `multi_agent_runs` table already existed.
+
+- **Start:** `POST /pulls/:id/review` also takes `{ agentIds }` (1–50 UUIDs, duplicates ignored;
+  wins over `agentId` / `all`). Every id must be an agent of the workspace, else 404 before
+  anything is written; an empty, malformed or too long list → 422 `validation_error`. Every
+  request form that creates runs first inserts a `multi_agent_runs` row whose id **is** the runs'
+  `agent_runs.batch_id`, and the response gains `multi_agent_run_id` (null only when no agent was
+  targeted, e.g. `{ all: true }` with none enabled). Attribution chain: finding → review
+  (`agent_id`, `run_id`) → `agent_runs.batch_id` = `multi_agent_runs.id`.
+- **Execution:** `executeRuns` loads the diff and resolves the intent once, then starts every
+  agent's review at the same time (`Promise.all`, no concurrency cap; the route is limited to
+  10 calls/min). Each agent catches its own failure, so one failed or cancelled agent never stops
+  the others.
+- **Results read:** `GET /multi-agent/runs/:id` → `MultiAgentRun`: PR number, title, repo, head
+  sha, and every agent run of that batch (name — `null` for a deleted agent — status, error,
+  duration, tokens, cost, score, verdict, summary, the findings of its newest `kind: 'review'`
+  review) plus `groups`. 404 for an unknown id or another workspace's. Read-only; the UI polls it.
+- **Grouping** (`multi-agent/helpers.ts`, pure, computed on every read, never stored): findings
+  of **different** agents group when they cite the same file (string equality), their inclusive
+  line ranges overlap, and they share the category or ≥ 50 % of their normalized title words
+  (lower-cased, punctuation stripped, shared ÷ words of the shorter title). Order is fixed
+  (file, start, end, agent, finding id), first fit; a group's id, location and title are its
+  first member's. `conflict` = members' severities differ, or an agent with status `done` has no
+  member (running / failed / cancelled agents don't count).
+- **Estimates:** `GET /multi-agent/estimates` → `RunEstimates`: per workspace agent, the mean
+  `duration_ms` (rounded) and mean `cost_usd` of its `done` runs made with its current model;
+  `null` when there is none (a run with unknown cost is skipped by the cost mean).
 
 ## Export to CI (SPEC-04)
 

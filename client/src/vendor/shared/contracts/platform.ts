@@ -299,6 +299,8 @@ export type IndexStatus = z.infer<typeof IndexStatus>;
 export const RunRequest = z.object({
   agentId: z.string().optional(),
   all: z.boolean().optional(),
+  /** SPEC-04: the agents to run (1–50 ids, duplicates ignored); wins over `agentId` / `all`. */
+  agentIds: z.array(z.string().uuid()).min(1).max(50).optional(),
 });
 export type RunRequest = z.infer<typeof RunRequest>;
 

@@ -46,10 +46,14 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    // SPEC-04 — CI runs of every agent exported to GitHub Actions. Multi-Agent Review adds
-    // its entry to this GLOBAL group too: on rebase, merge both into one group. No g-shortcut.
+    // GLOBAL — screens across repositories, no g-shortcuts. M7 Multi-Agent Review: Configure Run
+    // (/multi-agent) and its results pages (specs/multi-agent-review.md, AC-11). SPEC-04 Export to
+    // CI: CI runs of every agent exported to GitHub Actions (specs/export-to-ci.md, AC-33).
     section: "GLOBAL",
-    items: [{ key: "ci-runs", label: "CI Runs", icon: "Workflow", href: "/ci-runs" }],
+    items: [
+      { key: "multi-agent", label: "Multi-Agent Review", icon: "Users", href: "/multi-agent" },
+      { key: "ci-runs", label: "CI Runs", icon: "Workflow", href: "/ci-runs" },
+    ],
   },
 ];
 

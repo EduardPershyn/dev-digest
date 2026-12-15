@@ -34,6 +34,8 @@ flowchart TD
   CIRUNS["/ci-runs<br/>CI Runs"]
   SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions · context)"]
   SETTINGS["/settings/:section<br/>API keys · models"]
+  MA["/multi-agent<br/>Configure Run"] --> MARUN["/multi-agent/:runId<br/>results (columns · tabs · disagreements)"]
+  PR -->|"Run multi-agent review"| MARUN
 
   PULLS -->|"GET /repos/:id/pulls · /repos/:id/index-state"| API
   PR -->|"GET /pulls/:id · /reviews · /pulls/:id/blast · /pulls/:id/brief · /pulls/:id/comments<br/>POST /pulls/:id/review · /pulls/:id/brief · /findings/:id/(accept|dismiss)"| API
@@ -46,6 +48,8 @@ flowchart TD
   AGENT -->|"/agents/:id/eval-cases · /eval-cases/:id · /eval-expectations/:id(/confirm)<br/>/agents/:id/eval-runs · /eval-runs/:id"| API
   PR -->|"GET|POST /findings/:id/eval-case"| API
   EVAL -->|"GET /eval-runs?limit=20"| API
+  MA -->|"GET /repos/:id/pulls · /agents · /multi-agent/estimates<br/>POST /pulls/:id/review {agentIds}"| API
+  MARUN -->|"GET /multi-agent/runs/:id (polled) · /runs/:id/(trace|events)<br/>POST /findings/:id/(accept|dismiss) · /findings/:id/eval-case"| API
   AGENT -->|"POST /agents/:id/export-ci · GET /agents/:id/ci · PUT /agents/:id"| API
   CIRUNS -->|"GET /ci/runs"| API
 ```
@@ -119,6 +123,25 @@ deltas older → newer, a notice when the dataset versions differ). `/eval` (sid
 Eval Dashboard) lists the workspace's 20 newest runs, each linked to its agent's Evals tab. Run
 lists poll every 5 s while a run is queued or running (`EVAL_POLL_MS`). Pure rules:
 `src/lib/evals.ts`; hooks: `src/lib/hooks/evals.ts`; labels: `messages/en/eval.json`.
+
+**Multi-Agent Review (M7).** The PR page's **Run Review** menu (`RunReviewDropdown`) is an agent
+picker: "Pick agents to run", one kit `Checkbox` per agent (enabled ones pre-checked, each with
+its time estimate or "no estimate yet"), **Clear**, **Run multi-agent review (N)** (disabled at 0)
+and **Configure agents…**. `/multi-agent` (sidebar GLOBAL → Multi-Agent Review) is Configure Run:
+a PR of the active repo, agent cards with description and time / cost estimates, **Select all**,
+and the estimated total (longest time, summed cost, marked partial when an estimate is missing).
+Both post `{ agentIds }` and open `/multi-agent/:runId`. The results page reads
+`GET /multi-agent/runs/:id` and polls it every 2 s while any agent is `running`
+(`MULTI_AGENT_POLL_MS`). It has a **Columns** / **Tabs** switch (local state): `AgentColumns` (status
+as text, score, time, cost, findings with a "+N agents" `GroupChip`, the error of a failed or
+cancelled run) and `AgentTabs` (summary and the shared `FindingCard`s with Accept / Dismiss / Turn
+into eval case and a disabled **Learn** — "Available with Memory"). `DisagreementSection` lists
+every finding group with each run agent's take (severity and title, "did not flag", or its
+status) and a "Show only conflicts" toggle, on by default. "View trace" opens the same
+`RunTraceDrawer` as the PR page. `RunTraceDrawer`, `FindingCard` and `EvalCaseDialog` live in
+`src/components/{run-trace-drawer,finding-card,eval-case-dialog}` so both routes use them. Pure
+rules: `src/lib/multi-agent.ts`; hooks: `src/lib/hooks/multi-agent.ts`; labels:
+`messages/en/runs.json` (`multiAgent.*`) and `prReview.json` (`runReview.*`).
 
 **Export to CI (SPEC-04).** The agent editor's **CI** tab (`?tab=ci`,
 `AgentEditor/_components/CiTab/`) shows "Active in N repos", one row per installation (repository,

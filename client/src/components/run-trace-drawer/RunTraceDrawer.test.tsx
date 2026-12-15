@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { RunTrace } from "@devdigest/shared";
-import messages from "../../../../../../../../messages/en/runs.json"; // apps/web/messages/en/runs.json
+import messages from "../../../messages/en/runs.json"; // apps/web/messages/en/runs.json
 
 // Mock the trace hooks so the drawer renders without a query client / SSE.
 const TRACE: RunTrace = {
@@ -23,9 +23,11 @@ vi.mock("@/lib/hooks/trace", () => ({
   useRunTrace: () => ({ data: TRACE, isLoading: false }),
 }));
 vi.mock("@/lib/hooks/reviews", () => ({
-  useRunEvents: () => ({ events: [], running: false }),
+  useRunEvents: vi.fn(() => ({ events: [], running: false })),
 }));
 
+import type { FindingRecord } from "@devdigest/shared";
+import { useRunEvents } from "@/lib/hooks/reviews";
 import RunTraceDrawer from "./RunTraceDrawer";
 
 afterEach(cleanup);
@@ -135,5 +137,76 @@ describe("A5 Run Trace drawer (smoke)", () => {
     fireEvent.click(screen.getByText("Prompt assembly"));
     expect(screen.queryByText(/^Intent \(/)).not.toBeInTheDocument();
     expect(screen.queryByText(/hidden as out of scope/)).not.toBeInTheDocument();
+  });
+});
+
+const AGENT_FINDING: FindingRecord = {
+  id: "f1",
+  severity: "CRITICAL",
+  category: "security",
+  title: "Hardcoded Stripe secret key",
+  file: "src/config.ts",
+  start_line: 11,
+  end_line: 11,
+  rationale: "A live key is committed.",
+  suggestion: null,
+  confidence: 0.9,
+  kind: "finding",
+  trifecta_components: null,
+  evidence: null,
+  review_id: "rv1",
+  accepted_at: null,
+  dismissed_at: null,
+};
+
+describe("RunTraceDrawer reused by the multi-agent results page (SPEC-04)", () => {
+  it("AC-33: a finished run shows every trace section, its own findings, the persisted log and Copy raw output", () => {
+    renderWithIntl(
+      <RunTraceDrawer runId="r1" agentName="Security" prNumber={482} findings={[AGENT_FINDING]} onClose={() => {}} />,
+    );
+    // The Trace tab lists Configuration, Stats, Prompt assembly, Tool calls, Raw output and Findings.
+    for (const title of ["Configuration", "Stats", "Prompt assembly", "Tool calls", "Raw output", "Findings"]) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+    }
+    // The Findings section holds the findings passed for this agent's run.
+    expect(screen.getByText("Hardcoded Stripe secret key")).toBeInTheDocument();
+    // A trace with raw output can be copied.
+    expect(screen.getByRole("button", { name: "Copy raw output" })).toBeEnabled();
+
+    fireEvent.click(screen.getByText("log"));
+    // The Live log tab of a finished run shows the persisted log lines.
+    expect(screen.getByText("Starting review with agent Security")).toBeInTheDocument();
+    expect(screen.getByText("Citation grounding: 2/2 passed")).toBeInTheDocument();
+  });
+
+  it("AC-33: EC-16 — a failed run without raw output disables Copy raw output", () => {
+    const original = TRACE.raw_output;
+    TRACE.raw_output = "";
+    try {
+      renderWithIntl(<RunTraceDrawer runId="r1" agentName="Security" prNumber={482} onClose={() => {}} />);
+      // Nothing to copy, so the footer button is disabled.
+      expect(screen.getByRole("button", { name: "Copy raw output" })).toBeDisabled();
+    } finally {
+      TRACE.raw_output = original;
+    }
+  });
+
+  it("AC-34: a running run opens on the Live log tab and streams that run's events", () => {
+    const events = vi.mocked(useRunEvents);
+    events.mockImplementation(() => ({
+      events: [{ runId: "r7", seq: 1, t: "00.05", kind: "info", msg: "Reviewing src/config.ts" }],
+      running: true,
+    }));
+    try {
+      renderWithIntl(<RunTraceDrawer runId="r7" agentName="Security" prNumber={482} running onClose={() => {}} />);
+      // The drawer subscribes to the SSE stream of exactly this run.
+      expect(events).toHaveBeenCalledWith(["r7"]);
+      // The Live log tab is open: its filter and the streamed line are shown, the trace sections are not.
+      expect(screen.getByPlaceholderText("Filter log…")).toBeInTheDocument();
+      expect(screen.getByText("Reviewing src/config.ts")).toBeInTheDocument();
+      expect(screen.queryByText("Configuration")).not.toBeInTheDocument();
+    } finally {
+      events.mockImplementation(() => ({ events: [], running: false }));
+    }
   });
 });

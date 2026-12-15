@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent, waitFor, within } from "@testing-li
 import { NextIntlClientProvider } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { EvalCaseSaveResult, EvalCaseTarget, FindingRecord } from "@devdigest/shared";
-import messages from "../../../../../../../../messages/en/eval.json";
+import messages from "../../../messages/en/eval.json";
 import { EvalCaseDialog } from "./EvalCaseDialog";
 
 /** M6 (SPEC-03) Turn-into-eval-case dialog — real hooks over a stubbed fetch, so the

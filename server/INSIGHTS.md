@@ -33,7 +33,11 @@ skill's `PRUNE.md`. No session notes. Entry format:
 
 ## What Doesn't Work
 
-_None yet._
+- **2026-12-15** — Don't assert wall time from `POST /pulls/:id/review` to the last run's end in an
+  `.it.test`: it failed once under the full parallel `.it.test` run (the shared diff/intent
+  pre-work slows under DB load). Time the model calls in a `MockLLMProvider` subclass (first
+  start → last end) and prove concurrency with an in-flight gate (`maxInFlight`).
+  Ref: `server/test/multi-agent-run.it.test.ts` (AC-16)
 
 ## Codebase Patterns
 
