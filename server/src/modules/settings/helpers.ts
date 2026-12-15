@@ -6,7 +6,10 @@ export interface SettingsRow {
   value: unknown;
 }
 
-/** Collapse key/value setting rows into a flat `Settings` object. */
+/**
+ * Collapse key/value setting rows into a flat `Settings` object.
+ * (Blast Radius demo: comment-only change, do not merge.)
+ */
 export function rowsToSettings(rows: SettingsRow[]): Settings {
   const out: Record<string, unknown> = {};
   for (const r of rows) out[r.key] = r.value;
