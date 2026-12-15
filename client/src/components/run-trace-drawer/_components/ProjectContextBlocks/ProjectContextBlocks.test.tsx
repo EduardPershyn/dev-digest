@@ -3,7 +3,7 @@ import React from "react";
 import { render, screen, cleanup, fireEvent, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ProjectContextEntry, RunTrace } from "@devdigest/shared";
-import messages from "../../../../../../../../../../messages/en/runs.json";
+import messages from "../../../../../messages/en/runs.json";
 import { TraceBody } from "../TraceBody";
 import { ProjectContextBlocks } from "./ProjectContextBlocks";
 

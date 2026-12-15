@@ -46,12 +46,23 @@ export class ReviewService {
   // ===========================================================================
 
   /**
-   * Resolve which agents to run. `all` → all enabled agents; else a single agent.
+   * Resolve which agents to run. `agentIds` (SPEC-04) wins: duplicates are ignored and every id
+   * must be an agent of the workspace — one miss rejects the whole request (404) before anything
+   * is written (AC-14). Then `all` → all enabled agents; else a single agent.
    */
   async resolveTargets(
     workspaceId: string,
-    opts: { agentId?: string; all?: boolean },
+    opts: { agentIds?: string[]; agentId?: string; all?: boolean },
   ): Promise<AgentRecord[]> {
+    if (opts.agentIds) {
+      const agents: AgentRecord[] = [];
+      for (const id of new Set(opts.agentIds)) {
+        const agent = await this.agents.getById(workspaceId, id);
+        if (!agent) throw new NotFoundError('Agent not found');
+        agents.push(agent);
+      }
+      return agents;
+    }
     if (opts.all) return this.agents.listEnabled(workspaceId);
     if (opts.agentId) {
       const agent = await this.agents.getById(workspaceId, opts.agentId);
@@ -118,13 +129,21 @@ export class ReviewService {
    * (= agent_runs.id) created up-front so the SSE route can be subscribed
    * before/while the run progresses. A partial failure in one agent does not
    * abort the others.
+   *
+   * SPEC-04 — every call with at least one target first creates its parent
+   * `multi_agent_runs` row, whose id is the runs' shared `batch_id` (S-1, S-2);
+   * `multi_agent_run_id` is null only when no run was created (RV-2).
    */
   async runReview(
     workspaceId: string,
     prId: string,
     targets: AgentRecord[],
     logger?: Logger,
-  ): Promise<{ runs: { run_id: string; agent_id: string; agent_name: string }[]; reviews: ReviewDto[] }> {
+  ): Promise<{
+    runs: { run_id: string; agent_id: string; agent_name: string }[];
+    reviews: ReviewDto[];
+    multi_agent_run_id: string | null;
+  }> {
     const pull = await this.repo.getPull(workspaceId, prId);
     if (!pull) throw new NotFoundError('Pull request not found');
     const repo = await this.repo.getRepo(pull.repoId);
@@ -137,6 +156,9 @@ export class ReviewService {
     const jobs: { agent: AgentRecord; runId: string }[] = [];
     // One batch id per call: the PR list totals cost over the latest batch.
     const batchId = randomUUID();
+    if (targets.length > 0) {
+      await this.repo.createMultiAgentRun({ id: batchId, workspaceId, prId });
+    }
     for (const agent of targets) {
       const runId = await this.repo.createAgentRun({
         workspaceId,
@@ -156,7 +178,7 @@ export class ReviewService {
       logger?.error({ prId, err: (err as Error).message }, 'review: background execution crashed');
     });
 
-    return { runs, reviews: [] };
+    return { runs, reviews: [], multi_agent_run_id: targets.length > 0 ? batchId : null };
   }
 
   private publish(runId: string, kind: RunEventKind, msg: string, data?: unknown) {

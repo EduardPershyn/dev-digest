@@ -6,6 +6,7 @@
     "accept": "Accept",
     "dismiss": "Dismiss",
     "learn": "Learn",
+    "learnTooltip": "Available with Memory",
     "replyToAuthor": "Reply to author",
     "replyPlaceholder": "Reply to the author about this finding…",
     "sendReply": "Send reply",
@@ -40,7 +41,13 @@
     }
   },
   "runReview": {
-    "runAll": "Run all enabled agents",
+    "pickAgents": "Pick agents to run",
+    "clear": "Clear",
+    "runMulti": "Run multi-agent review ({count})",
+    "noEstimate": "no estimate yet",
+    "estimate": "~{seconds}",
+    "disabled": "disabled",
+    "noAgents": "No agents yet — create one",
     "configureAgents": "Configure agents…",
     "running": "Running…",
     "runReview": "Run Review",

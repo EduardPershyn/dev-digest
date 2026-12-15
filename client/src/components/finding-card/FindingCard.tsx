@@ -2,7 +2,9 @@
    Severity icon+label, category, file:line, confidence, markdown rationale +
    suggestion, accept/dismiss actions. Accept/dismiss reflect persisted
    timestamps. M6: a judged finding of an agent's review offers "Turn into eval
-   case", which opens EvalCaseDialog and returns focus to the button on close. */
+   case", which opens EvalCaseDialog and returns focus to the button on close.
+   SPEC-04: `learn` adds a disabled Learn button ("Available with Memory") for
+   the multi-agent results page; it has no handler until the Memory feature. */
 "use client";
 
 import React from "react";
@@ -24,7 +26,7 @@ import { SEV_COLOR, SEV_COLOR_FALLBACK } from "./constants";
 import { lineLabel } from "./helpers";
 import { githubBlobUrl } from "@/lib/github-urls";
 import { canTurnIntoCase } from "@/lib/evals";
-import { EvalCaseDialog } from "../EvalCaseDialog";
+import { EvalCaseDialog } from "@/components/eval-case-dialog";
 import { s } from "./styles";
 
 export function FindingCard({
@@ -36,6 +38,7 @@ export function FindingCard({
   repoFullName,
   headSha,
   agentId,
+  learn,
 }: {
   f: FindingRecord;
   focused?: boolean;
@@ -46,6 +49,8 @@ export function FindingCard({
   headSha?: string | null;
   /** Agent of the review this finding belongs to; null for an agent-less review (AC-1). */
   agentId?: string | null;
+  /** Show the disabled Learn button (SPEC-04 AC-23); off on the PR page. */
+  learn?: boolean;
 }) {
   const t = useTranslations("prReview");
   const [expanded, setExpanded] = React.useState(defaultExpanded ?? false);
@@ -129,6 +134,11 @@ export function FindingCard({
             >
               {t("finding.dismiss")}
             </Button>
+            {learn && (
+              <Button kind="ghost" size="sm" icon="Brain" disabled title={t("finding.learnTooltip")}>
+                {t("finding.learn")}
+              </Button>
+            )}
             {agentId && canTurnIntoCase(f, agentId) && (
               <span ref={evalBtnWrap}>
                 <Button kind="ghost" size="sm" icon="FlaskConical" onClick={() => setEvalOpen(true)}>

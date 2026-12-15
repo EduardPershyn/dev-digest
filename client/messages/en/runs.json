@@ -139,5 +139,69 @@
       "cta": "Run all agents"
     },
     "crumb": "Multi-Agent Review"
+  },
+  "multiAgent": {
+    "configure": {
+      "title": "Multi-Agent Review",
+      "crumb": "Multi-Agent Review",
+      "crumbConfigure": "Configure run",
+      "subtitle": "Pick a pull request and the agents to run on it. The agents run in parallel on one shared diff.",
+      "pullRequest": "Pull request",
+      "selectPr": "Select a pull request",
+      "prItem": "#{number} · {title}",
+      "pickPrFirst": "Pick a pull request first",
+      "agents": "Agents",
+      "selectAll": "Select all",
+      "disabled": "disabled",
+      "time": "Time",
+      "cost": "Cost",
+      "noEstimate": "no estimate yet",
+      "estimatedTime": "≈ {value}",
+      "totals": "Estimated ≈ {duration} · {cost}",
+      "partial": "partial — some agents have no estimate yet",
+      "run": "Run multi-agent review ({count})"
+    },
+    "results": {
+      "crumb": "Results",
+      "loading": "Loading the multi-agent run…",
+      "loadError": "Could not load the multi-agent run: {message}",
+      "notFound": {
+        "title": "Multi-agent run not found",
+        "body": "It does not exist in this workspace, or its pull request was deleted.",
+        "cta": "Configure a new run"
+      },
+      "title": "PR #{number} · {title}",
+      "meta": "{count, plural, one {# agent} other {# agents}} · parallel · {duration} · {cost}",
+      "view": {
+        "label": "View",
+        "columns": "Columns",
+        "tabs": "Tabs"
+      },
+      "agentsLabel": "Agents",
+      "unknownAgent": "Unknown agent",
+      "status": {
+        "running": "running",
+        "done": "done",
+        "failed": "failed",
+        "cancelled": "cancelled"
+      },
+      "score": "score {score}",
+      "noScore": "no score",
+      "duration": "Duration",
+      "cost": "Cost",
+      "summary": "Summary",
+      "noSummary": "No summary.",
+      "noFindings": "No findings.",
+      "viewTrace": "View trace",
+      "chip": "+{count, plural, one {# agent} other {# agents}}: {names}",
+      "conflicts": {
+        "title": "Where agents disagree",
+        "onlyConflicts": "Show only conflicts",
+        "emptyConflicts": "No conflicts — the agents agree on every flagged location.",
+        "emptyConflictsRunning": "No conflicts so far — some agents are still running.",
+        "emptyGroups": "No findings to compare.",
+        "didNotFlag": "did not flag"
+      }
+    }
   }
 }

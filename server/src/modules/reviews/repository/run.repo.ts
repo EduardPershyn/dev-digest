@@ -135,6 +135,16 @@ export async function reapStaleRunningRuns(db: Db): Promise<number> {
 
 // ---- observability: agent_runs + run_traces -------------------------------
 
+/** SPEC-04 — the parent row of one run request; its id is the batch id of its agent runs. */
+export async function createMultiAgentRun(
+  db: Db,
+  values: { id: string; workspaceId: string; prId: string },
+): Promise<void> {
+  await db
+    .insert(t.multiAgentRuns)
+    .values({ id: values.id, workspaceId: values.workspaceId, prId: values.prId });
+}
+
 /** Create an agent_runs row in `running` state; returns its id (= the runId). */
 export async function createAgentRun(
   db: Db,

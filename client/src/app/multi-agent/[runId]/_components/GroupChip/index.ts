@@ -1,0 +1,1 @@
+export { GroupChip } from "./GroupChip";
