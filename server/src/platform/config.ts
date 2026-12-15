@@ -39,6 +39,9 @@ const EnvSchema = z.object({
   // M5 — where Project Context looks for Markdown documents in a clone:
   // comma-separated globs over repo-relative paths. Unset/empty → default.
   PROJECT_CONTEXT_GLOBS: z.string().optional(),
+  // SPEC-04 — the built agent-runner (`agent-runner/dist`) that Export to CI ships as
+  // `.devdigest/runner/*`. Relative paths resolve against the working directory.
+  DEVDIGEST_CI_RUNNER_DIR: z.string().optional(),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // `.env` (and .env.example) ship `LOG_LEVEL=` empty; an empty string is not a
   // valid enum member, so coerce '' → undefined to fall through to the default.
@@ -83,6 +86,8 @@ export type AppConfig = {
    * Context documents in a clone. From PROJECT_CONTEXT_GLOBS; never empty.
    */
   projectContextGlobs: string[];
+  /** SPEC-04 — absolute path of the built agent-runner bundle (default `<cwd>/../agent-runner/dist`). */
+  ciRunnerDir: string;
 };
 
 export const DEFAULT_PROJECT_CONTEXT_GLOBS = ['**/{specs,docs,insights}/**/*.md'];
@@ -124,5 +129,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     embeddingsEnabled: parsed.EMBEDDINGS_ENABLED === 'true',
     repoIntelEnabled: parsed.REPO_INTEL_ENABLED !== 'false',
     projectContextGlobs: parseProjectContextGlobs(parsed.PROJECT_CONTEXT_GLOBS),
+    ciRunnerDir: resolve(process.cwd(), parsed.DEVDIGEST_CI_RUNNER_DIR ?? join('..', 'agent-runner', 'dist')),
   };
 }

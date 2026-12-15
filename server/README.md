@@ -81,6 +81,7 @@ flowchart TB
     conventions["conventions (M2)<br/>/repos/:id/conventions · /extract<br/>/conventions/:cid · /skill-draft"]
     context["context (M5)<br/>/repos/:id/context · /repos/:id/context/doc<br/>/agents/:id/context · /skills/:id/context"]
     evals["evals (M6)<br/>/findings/:id/eval-case · /agents/:id/eval-cases · /eval-cases/:id<br/>/eval-expectations/:id(/confirm) · /agents/:id/eval-runs · /eval-runs(/:id)"]
+    ci["ci (SPEC-04)<br/>/agents/:id/export-ci · /agents/:id/ci · /ci/runs"]
   end
   subgraph Intel["Repo intelligence"]
     repoIntel["repo-intel<br/>/repos/:id/index-state · /resync"]
@@ -106,6 +107,7 @@ flowchart TB
 | `REPO_INTEL_ENABLED` | `true` | repo skeleton + callers in the prompt; `false` → ripgrep-only |
 | `PROJECT_CONTEXT_GLOBS` | `**/{specs,docs,insights}/**/*.md` | comma-separated globs (repo-relative, dot-folders match) that select Project Context documents; empty → default |
 | `DEVDIGEST_CLONE_DIR` | `./clones` | imported-repo checkouts (git-ignored) |
+| `DEVDIGEST_CI_RUNNER_DIR` | `../agent-runner/dist` (from the server's cwd) | the built CI runner shipped by Export to CI; missing → export replies 503 `ci_runner_missing` |
 | `LOG_LEVEL` | `info` (`silent` in test) | pino level |
 | `NODE_ENV` | `development` | `test` → silent logs + global rate-limit disabled |
 
@@ -517,6 +519,63 @@ contracts `contracts/evals.ts`, byte-identical in both `@devdigest/shared` copie
 - **`pnpm verify:l06`** runs `evals-contracts`, `evals-scoring`, `evals-executor` and
   `evals-smoke.it` (skips with "Docker not available" when there is no Docker): no key, network
   or model.
+
+## Export to CI (SPEC-04)
+
+Puts a reviewer agent into a repository's GitHub Actions and reads its runs back. Spec:
+`../specs/export-to-ci.md`. Module: `modules/ci/`; tables `ci_installations`, `ci_runs`
+(migration `0017`); contracts `contracts/ci.ts`, byte-identical in both `@devdigest/shared` copies
+(`AgentManifest` and `CiResultArtifact` are also read by `../agent-runner`). The studio makes no
+LLM call; the review runs in the target repository with its own `OPENROUTER_API_KEY` secret.
+
+- **Bundle.** `POST /agents/:id/export-ci` (`CiExportInput` → `CiExport`) builds, in order:
+  `.devdigest/agents/<slug>.yaml` (the agent as an `AgentManifest`), one
+  `.devdigest/skills/<slug>.md` per enabled skill in link order, `.devdigest/memory.jsonl` (the
+  workspace's `memory` rows as JSON Lines, empty when none), `.github/workflows/devdigest-review.yml`
+  (`generateWorkflow`) and every file of the built runner under `.devdigest/runner/` (read from
+  `DEVDIGEST_CI_RUNNER_DIR`; listed with `contents: null` and its size). Names are slugified to
+  `[a-z0-9-]` with `-2`, `-3` suffixes. Nothing is read from `SecretsProvider`. Warnings: a
+  non-OpenRouter agent (CI calls OpenRouter with its model id), and another agent already active
+  on the repository (one workflow path per repo, so it is replaced; its history is kept).
+- **Generated workflow:** `on: pull_request` with the chosen types (`opened`, `synchronize`,
+  optional `reopened`); top-level `permissions` exactly `contents: read`, `pull-requests: write`;
+  `actions/checkout`, `actions/setup-node` (Node 22) and `actions/upload-artifact` pinned to
+  40-character SHAs (`constants.ts` `ACTIONS`); job `devdigest-review` (the check to mark
+  required) runs `node .devdigest/runner/index.js` with `OPENROUTER_API_KEY` from
+  `secrets.OPENROUTER_API_KEY`, `GITHUB_TOKEN`, the numeric `PR_NUMBER` and `DEVDIGEST_POST_AS`,
+  then uploads only `devdigest-result.json` as `devdigest-result`.
+- **Actions.** `preview` writes nothing and calls no GitHub API. `open_pr` and `zip` take the
+  reviewed `workflow` text and the preview's `bundle_hash`; every other file is regenerated on the
+  server. `validateWorkflow` runs first: 422 `validation_error` with `details.rule` =
+  `yaml_invalid` · `trigger` · `permissions` · `unpinned_action` · `untrusted_expression` (any
+  `${{ }}` in `run:`, or PR data other than `github.event.pull_request.number` anywhere) ·
+  `secret_literal` (`sk-or-v1-…`, `gh[pousr]_…`, `github_pat_…`) · `secret_source`
+  (`secrets.OPENROUTER_API_KEY` only as `env.OPENROUTER_API_KEY`). A changed bundle → 409
+  `preview_stale`. `zip` returns `zip_base64` (fflate, in memory). `open_pr` commits to
+  `devdigest/ci` from the repo's default branch, returns the open PR from that branch if there is
+  one, else opens "Add DevDigest CI review". Both then upsert `ci_installations` on
+  `(agent_id, repo, target_type)` and bump `updated_at`. Other targets → 422 `coming_soon`; runner
+  not built → 503 `ci_runner_missing` naming `cd agent-runner && pnpm install && pnpm build`; no
+  token → 422 `github_token_missing`; a GitHub failure → 502 `github_error` with `details.reason`
+  (a 403/404 naming `workflow` asks for the token's `workflow` scope). No installation is recorded
+  on any error.
+- **Ingest (pull, on read).** `GET /ci/runs?limit=` (≤ 100, default 50) → `CiRunList` and
+  `GET /agents/:id/ci` → `AgentCi` first ingest new runs. Per active installation (the newest
+  `updated_at` per repo; older ones are `superseded`, not ingested and not counted in
+  `active_repos`): `listWorkflowRuns(devdigest-review.yml, completed, 50)` (404 = not merged yet
+  = no runs), drop stored run ids, `listArtifacts(devdigest-result)` once, then per new run download
+  the artifact if ≤ 1 MB and not expired and read `devdigest-result.json` (≤ 64 KB, in memory) with
+  `CiResultArtifact.safeParse`. Status: success + artifact → `succeeded` (`no_findings` at 0);
+  failure (any non-success conclusion) + artifact → `failed` "gate triggered"; no artifact →
+  `failed` "runner error, no result"; expired → "result artifact expired"; too large, corrupt or
+  invalid → `failed` "invalid result artifact" with no counts. `blockers` = the artifact's
+  severity counts at or above the agent's current `ci_fail_on`. `recordRun` inserts `ci_runs` with
+  `ON CONFLICT (workspace_id, github_run_id) DO NOTHING` and only then one `agent_runs` row
+  (`source='ci'`, `done`/`failed`, `pr_id` when the PR is imported), in one transaction. A run is
+  attributed to its installation's agent; an artifact naming another agent sets
+  `agent_mismatch` (compared with the agent's current name). A missing token or a GitHub error on
+  one installation sets `degraded` and the others go on; a failed download is retried next time.
+  Run links are kept only when they start with `https://github.com/`.
 
 ## Testing
 

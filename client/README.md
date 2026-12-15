@@ -29,8 +29,9 @@ flowchart TD
   CONV["/repos/:repoId/conventions<br/>extract · curate · create skill"]
   CTX["/repos/:repoId/context<br/>Project Context (read-only)"]
 
-  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals)"]
+  AGENTS["/agents"] --> AGENT["/agents/:id<br/>editor (config · skills · context · evals · ci)"]
   EVAL["/eval<br/>Eval Dashboard"]
+  CIRUNS["/ci-runs<br/>CI Runs"]
   SKILLS["/skills<br/>grid · side preview · import"] --> SKILL["/skills/:id · /skills/new<br/>editor (config · preview · versions · context)"]
   SETTINGS["/settings/:section<br/>API keys · models"]
 
@@ -45,6 +46,8 @@ flowchart TD
   AGENT -->|"/agents/:id/eval-cases · /eval-cases/:id · /eval-expectations/:id(/confirm)<br/>/agents/:id/eval-runs · /eval-runs/:id"| API
   PR -->|"GET|POST /findings/:id/eval-case"| API
   EVAL -->|"GET /eval-runs?limit=20"| API
+  AGENT -->|"POST /agents/:id/export-ci · GET /agents/:id/ci · PUT /agents/:id"| API
+  CIRUNS -->|"GET /ci/runs"| API
 ```
 
 Cross-cutting chrome lives in `src/components/app-shell` (nav, breadcrumbs,
@@ -116,6 +119,27 @@ deltas older → newer, a notice when the dataset versions differ). `/eval` (sid
 Eval Dashboard) lists the workspace's 20 newest runs, each linked to its agent's Evals tab. Run
 lists poll every 5 s while a run is queued or running (`EVAL_POLL_MS`). Pure rules:
 `src/lib/evals.ts`; hooks: `src/lib/hooks/evals.ts`; labels: `messages/en/eval.json`.
+
+**Export to CI (SPEC-04).** The agent editor's **CI** tab (`?tab=ci`,
+`AgentEditor/_components/CiTab/`) shows "Active in N repos", one row per installation (repository,
+target, latest run status as text plus its age, a superseded note, **Update CI config**), **Add to
+CI** / **Add repository**, **Fail CI on** (saved with `PUT /agents/:id`; it reaches CI only after
+Update CI config) and the agent's run history. Both entry points open `ExportWizard`
+(`AgentEditor/_components/ExportWizard/`, portalled kit `Modal` labelled by its title, focus kept
+inside, Escape closes) with `ExportWizardSteps`: **Target** (GitHub Actions; CircleCI, Jenkins and
+Generic CLI disabled with "Coming soon"; repository select, preselecting the active one),
+**Preview** (file list and text; only `.github/workflows/devdigest-review.yml` is editable; server
+warnings, a workflow rejected on install with its rule, a "files were generated again" notice
+after a 409 `preview_stale`), **Configure** (trigger chips, `reopened` off by default; GitHub
+review / PR comment / none; a change re-previews and asks before replacing a hand edit; the
+expected secrets and the `devdigest-review` job to mark required) and **Install** (**Open a PR**
+with `LiveLogStream` phases and the PR link, or **Download ZIP** via `downloadBase64Zip`; errors
+keep the ZIP option). `/ci-runs` (sidebar GLOBAL → CI Runs) lists the workspace's runs in the
+shared `src/components/ci-runs-table` (`CiRunsTable`: repo, PR #, agent or "deleted agent", status
+as text, findings, cost with `—`, duration, GitHub link only through `safeGithubUrl`), with a
+Refresh button, a `degraded` banner and an empty state pointing to Add to CI. CI data is fetched
+with `staleTime` 60 s and no refetch on focus, since each read calls GitHub. Pure rules:
+`src/lib/ci.ts`; hooks: `src/lib/hooks/ci.ts`; labels: `messages/en/ci.json`.
 
 **Form controls.** `app/globals.css` sets `color-scheme` per theme (so an open `<select>`
 list is drawn dark in the dark theme) and adds an accent border on focus for the kit's

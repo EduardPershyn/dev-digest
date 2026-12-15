@@ -66,6 +66,10 @@ skill's `PRUNE.md`. No session notes. Entry format:
   `|| exit 2`, since a crashed hook otherwise lets the call through. Verified with
   `claude -p --permission-mode acceptEdits "/spec-creator <write outside specs>"` → denied.
   Ref: `.claude/skills/spec-creator/SKILL.md`
+- **2026-12-15** — In an emdash worktree there is no `server/.env`: `pnpm db:generate` still works
+  (drizzle.config.ts has a default URL) but `pnpm db:migrate` fails "DATABASE_URL is required". Pass
+  it: `DATABASE_URL=postgres://devdigest:devdigest@localhost:5432/devdigest pnpm db:migrate` (the
+  dev DB is shared with the main checkout). Ref: `server/src/db/migrate.ts`
 
 ## Recurring Errors & Fixes
 

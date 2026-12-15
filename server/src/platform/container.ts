@@ -46,6 +46,9 @@ import { listContainedDir, readContainedFile } from './contained-read.js';
 import { ContextService } from '../modules/context/service.js';
 import { ContextRepository } from '../modules/context/repository.js';
 import { BlastService } from '../modules/blast/service.js';
+import type { CiArchive, RunnerBundleSource } from '../modules/ci/ports.js';
+import { FflateCiArchive } from '../adapters/archive/ci-zip.js';
+import { FsRunnerBundle } from '../adapters/ci-runner/fs-bundle.js';
 
 /**
  * DI container. One per app instance. Holds config, db, the JobRunner,
@@ -68,6 +71,8 @@ export interface ContainerOverrides {
   /** repo-intel T3 adapters — only the indexer pipeline reads these. */
   depgraph?: DepGraph;
   tokenizer?: Tokenizer;
+  /** SPEC-04 — the built agent-runner bundle (a fake one, or one whose `read()` is null). */
+  ciRunnerBundle?: RunnerBundleSource;
 }
 
 export class Container {
@@ -99,6 +104,8 @@ export class Container {
   private _intentService?: IntentService;
   private _contextService?: ContextService;
   private _blastService?: BlastService;
+  private _ciArchive?: CiArchive;
+  private _ciRunnerBundle?: RunnerBundleSource;
 
   constructor(config: AppConfig, db: Db, private overrides: ContainerOverrides = {}) {
     this.config = config;
@@ -225,6 +232,17 @@ export class Container {
    */
   get blastService(): BlastService {
     return (this._blastService ??= new BlastService({ source: this.reviewRepo, index: this.repoIntel }));
+  }
+
+  /** SPEC-04 — in-memory ZIP for Export to CI (bundle download, result artifacts). */
+  get ciArchive(): CiArchive {
+    return (this._ciArchive ??= new FflateCiArchive());
+  }
+
+  /** SPEC-04 — the built agent-runner that Export to CI ships (`config.ciRunnerDir`). */
+  get ciRunnerBundle(): RunnerBundleSource {
+    if (this.overrides.ciRunnerBundle) return this.overrides.ciRunnerBundle;
+    return (this._ciRunnerBundle ??= new FsRunnerBundle(this.config.ciRunnerDir));
   }
 
   /** Import-graph builder (dependency-cruiser). T3 indexer pipeline only. */

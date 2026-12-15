@@ -286,3 +286,35 @@ export interface EvalRunResultRecord {
   tokensOut: number | null;
   createdAt: Date;
 }
+
+/** SPEC-04 — an agent exported to a repository's CI (`ci_installations`). */
+export interface CiInstallationRecord {
+  id: string;
+  agentId: string;
+  repo: string;
+  targetType: 'gha' | 'circle' | 'jenkins' | 'cli';
+  installedAt: Date;
+  updatedAt: Date;
+}
+
+/** SPEC-04 — one ingested GitHub Actions run (`ci_runs`). */
+export interface CiRunRecord {
+  id: string;
+  workspaceId: string;
+  githubRunId: number;
+  ciInstallationId: string | null;
+  agentId: string | null;
+  agentRunId: string | null;
+  repo: string;
+  prNumber: number | null;
+  ranAt: Date | null;
+  status: string | null;
+  reason: string | null;
+  findingsCount: number | null;
+  blockers: number | null;
+  costUsd: number | null;
+  durationMs: number | null;
+  githubUrl: string | null;
+  artifactAgent: string | null;
+  source: string | null;
+}

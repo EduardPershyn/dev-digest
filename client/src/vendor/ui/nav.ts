@@ -45,6 +45,12 @@ export const NAV: NavGroup[] = [
       { key: "context", label: "Project Context", icon: "FileText", href: "/repos/:repoId/context" },
     ],
   },
+  {
+    // SPEC-04 — CI runs of every agent exported to GitHub Actions. Multi-Agent Review adds
+    // its entry to this GLOBAL group too: on rebase, merge both into one group. No g-shortcut.
+    section: "GLOBAL",
+    items: [{ key: "ci-runs", label: "CI Runs", icon: "Workflow", href: "/ci-runs" }],
+  },
 ];
 
 export const SETTINGS_ITEM: NavItemDef = {

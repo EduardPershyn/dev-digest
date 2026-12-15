@@ -119,6 +119,25 @@ export interface OpenPrPayload {
   body: string;
 }
 
+/** SPEC-04 — one run of a workflow file (Actions API), as CI ingest reads it. */
+export interface WorkflowRunMeta {
+  id: number;
+  /** `success`, `failure`, `cancelled`, … or null while the run is in progress. */
+  conclusion: string | null;
+  html_url: string;
+  run_started_at: string | null;
+  updated_at: string;
+  pull_requests: { number: number }[];
+}
+
+/** SPEC-04 — one Actions artifact (metadata only; the ZIP is fetched by `downloadArtifact`). */
+export interface WorkflowArtifactMeta {
+  id: number;
+  run_id: number | null;
+  size_in_bytes: number;
+  expired: boolean;
+}
+
 export interface GitHubClient {
   listPullRequests(repo: RepoRef): Promise<PrMeta[]>;
   getPullRequest(repo: RepoRef, n: number): Promise<PrDetail>;
@@ -135,6 +154,16 @@ export interface GitHubClient {
   getIssue(repo: RepoRef, n: number): Promise<IssueMeta>;
   /** GET /user — for "posting as @user". */
   currentLogin(): Promise<string>;
+  /** SPEC-04 — runs of `.github/workflows/<file>`, newest first (one page of `perPage`). */
+  listWorkflowRuns(
+    repo: RepoRef,
+    file: string,
+    opts: { status: 'completed'; perPage: number },
+  ): Promise<WorkflowRunMeta[]>;
+  /** SPEC-04 — the repository's artifacts called `name`, newest first. */
+  listArtifacts(repo: RepoRef, name: string): Promise<WorkflowArtifactMeta[]>;
+  /** SPEC-04 — one artifact's ZIP bytes (read in memory, never extracted to disk). */
+  downloadArtifact(repo: RepoRef, id: number): Promise<Uint8Array>;
 }
 
 // ---------- Git (simple-git, heavy) ----------

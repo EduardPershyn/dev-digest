@@ -12,6 +12,8 @@ import type {
   CommitFilesPayload,
   IssueMeta,
   GitHubFileContent,
+  WorkflowRunMeta,
+  WorkflowArtifactMeta,
 } from '@devdigest/shared';
 import { withRetry, withTimeout } from '../../platform/resilience.js';
 
@@ -424,5 +426,70 @@ export class OctokitGitHubClient implements GitHubClient {
       withTimeout(this.octokit.rest.users.getAuthenticated(), TIMEOUT),
     );
     return res.data.login;
+  }
+
+  /** SPEC-04 — one page of a workflow file's runs (newest first). */
+  async listWorkflowRuns(
+    repo: RepoRef,
+    file: string,
+    opts: { status: 'completed'; perPage: number },
+  ): Promise<WorkflowRunMeta[]> {
+    const res = await withRetry(() =>
+      withTimeout(
+        this.octokit.rest.actions.listWorkflowRuns({
+          owner: repo.owner,
+          repo: repo.name,
+          workflow_id: file,
+          status: opts.status,
+          per_page: opts.perPage,
+        }),
+        TIMEOUT,
+      ),
+    );
+    return res.data.workflow_runs.map((r) => ({
+      id: r.id,
+      conclusion: r.conclusion ?? null,
+      html_url: r.html_url,
+      run_started_at: r.run_started_at ?? null,
+      updated_at: r.updated_at,
+      pull_requests: (r.pull_requests ?? []).map((p) => ({ number: p.number })),
+    }));
+  }
+
+  /** SPEC-04 — the repository's artifacts with this exact name (newest first, one page). */
+  async listArtifacts(repo: RepoRef, name: string): Promise<WorkflowArtifactMeta[]> {
+    const res = await withRetry(() =>
+      withTimeout(
+        this.octokit.rest.actions.listArtifactsForRepo({
+          owner: repo.owner,
+          repo: repo.name,
+          name,
+          per_page: 100,
+        }),
+        TIMEOUT,
+      ),
+    );
+    return res.data.artifacts.map((a) => ({
+      id: a.id,
+      run_id: a.workflow_run?.id ?? null,
+      size_in_bytes: a.size_in_bytes,
+      expired: a.expired,
+    }));
+  }
+
+  /** SPEC-04 — one artifact as ZIP bytes, in memory (the caller checks its size first). */
+  async downloadArtifact(repo: RepoRef, id: number): Promise<Uint8Array> {
+    const res = await withRetry(() =>
+      withTimeout(
+        this.octokit.rest.actions.downloadArtifact({
+          owner: repo.owner,
+          repo: repo.name,
+          artifact_id: id,
+          archive_format: 'zip',
+        }),
+        TIMEOUT,
+      ),
+    );
+    return new Uint8Array(res.data as ArrayBuffer);
   }
 }

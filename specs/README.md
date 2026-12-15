@@ -68,6 +68,7 @@ historical record.
 | [M5-project-context](M5-project-context.md) | SPEC-01 | done | server, reviewer-core, client (+ both shared copies) |
 | [M5-pr-brief](M5-pr-brief.md) | SPEC-02 | done | server, client (+ both shared copies) |
 | [M6-eval-pipeline](M6-eval-pipeline.md) | SPEC-03 | done | server, client (+ both shared copies) |
+| [export-to-ci](export-to-ci.md) | SPEC-04 | done | server, client (+ both shared copies); reuses agent-runner |
 
 ## Old specs (history)
 Written before 2026-12-01, in older formats with `plans/` folders and agents that no longer exist.

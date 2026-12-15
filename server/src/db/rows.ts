@@ -4,6 +4,8 @@ import type {
   AgentRecord,
   AgentVersionRecord,
   BriefRecord,
+  CiInstallationRecord,
+  CiRunRecord,
   ConventionRecord,
   EvalCaseRecord,
   EvalExpectationRecord,
@@ -48,6 +50,8 @@ export type EvalCaseRow = typeof t.evalCases.$inferSelect;
 export type EvalExpectationRow = typeof t.evalExpectations.$inferSelect;
 export type EvalRunRow = typeof t.evalRuns.$inferSelect;
 export type EvalRunResultRow = typeof t.evalRunResults.$inferSelect;
+export type CiInstallationRow = typeof t.ciInstallations.$inferSelect;
+export type CiRunRow = typeof t.ciRuns.$inferSelect;
 
 // ---- row ⇔ record drift guard (compile-time only) ---------------------------
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -72,4 +76,6 @@ export type _RowRecordDriftGuard = [
   Assert<Same<EvalExpectationRow, EvalExpectationRecord>>,
   Assert<Same<EvalRunRow, EvalRunRecord>>,
   Assert<Same<EvalRunResultRow, EvalRunResultRecord>>,
+  Assert<Same<CiInstallationRow, CiInstallationRecord>>,
+  Assert<Same<CiRunRow, CiRunRecord>>,
 ];

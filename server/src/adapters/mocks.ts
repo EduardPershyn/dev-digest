@@ -18,6 +18,8 @@ import type {
   CommitFilesPayload,
   IssueMeta,
   GitHubFileContent,
+  WorkflowRunMeta,
+  WorkflowArtifactMeta,
   GitClient,
   CloneOptions,
   UnifiedDiff,
@@ -133,6 +135,15 @@ export interface MockGitHubOptions {
   files?: Record<string, string | 'forbidden' | 'not_found' | 'too_large' | 'binary'>;
   /** M3 — per-number getIssue results; `'not_found'`/`'forbidden'` throw with that HTTP status. */
   issues?: Record<number, IssueMeta | 'not_found' | 'forbidden'>;
+  /**
+   * SPEC-04 — runs served by listWorkflowRuns (newest first), or an Error it throws. Tests may
+   * push to the array between calls; only completed runs (non-null conclusion) are served.
+   */
+  workflowRuns?: WorkflowRunMeta[] | Error;
+  /** SPEC-04 — artifacts served by listArtifacts. */
+  artifacts?: WorkflowArtifactMeta[];
+  /** SPEC-04 — ZIP bytes per artifact id served by downloadArtifact (missing id → 404). */
+  artifactZips?: Record<number, Uint8Array>;
 }
 
 export class MockGitHubClient implements GitHubClient {
@@ -144,6 +155,9 @@ export class MockGitHubClient implements GitHubClient {
   public fileReads: { path: string; ref: string }[] = [];
   /** M3 — every getIssue call, in order. */
   public issueReads: number[] = [];
+  /** SPEC-04 — every Actions call (runs list, artifacts list, download), in order. */
+  public actionsCalls: { method: 'listWorkflowRuns' | 'listArtifacts' | 'downloadArtifact'; arg: string | number }[] =
+    [];
 
   constructor(private opts: MockGitHubOptions = {}) {}
 
@@ -263,6 +277,29 @@ export class MockGitHubClient implements GitHubClient {
 
   async currentLogin(): Promise<string> {
     return this.opts.login ?? 'mock-user';
+  }
+
+  async listWorkflowRuns(
+    _repo: RepoRef,
+    file: string,
+    opts: { status: 'completed'; perPage: number },
+  ): Promise<WorkflowRunMeta[]> {
+    this.actionsCalls.push({ method: 'listWorkflowRuns', arg: file });
+    const runs = this.opts.workflowRuns ?? [];
+    if (runs instanceof Error) throw runs;
+    return runs.filter((r) => r.conclusion !== null).slice(0, opts.perPage);
+  }
+
+  async listArtifacts(_repo: RepoRef, name: string): Promise<WorkflowArtifactMeta[]> {
+    this.actionsCalls.push({ method: 'listArtifacts', arg: name });
+    return this.opts.artifacts ?? [];
+  }
+
+  async downloadArtifact(_repo: RepoRef, id: number): Promise<Uint8Array> {
+    this.actionsCalls.push({ method: 'downloadArtifact', arg: id });
+    const zip = this.opts.artifactZips?.[id];
+    if (!zip) throw Object.assign(new Error(`mock artifact ${id}: not found`), { status: 404 });
+    return zip;
   }
 }
 

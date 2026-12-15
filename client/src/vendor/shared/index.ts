@@ -9,6 +9,7 @@
  *  - contracts/conventions ConventionExtraction/List/Patch/SkillDraft (M2)
  *  - contracts/context    ContextDoc/List/Attachments, ProjectContextEntry (M5)
  *  - contracts/evals      EvalCase…, EvalExpectation, EvalRun…, EvalMetrics (M6)
+ *  - contracts/ci         AgentManifest, CiExport…, CiInstallation, CiRun…, CiResultArtifact (SPEC-04)
  *  - contracts/trace      RunTrace, RunEvent, RunLogLine (single-document trace)
  *  - contracts/platform   Settings, ConnTestResult, Repo, PrMeta/PrDetail, SpecFile, …
  *  - adapters             adapter interfaces + ModelInfo
@@ -29,6 +30,7 @@ export * from './contracts/platform.js';
 export * from './contracts/why.js';
 export * from './contracts/eval-ci.js';
 export * from './contracts/evals.js';
+export * from './contracts/ci.js';
 export * from './contracts/observability.js';
 export * from './contracts/productionize.js';
 export * from './adapters.js';

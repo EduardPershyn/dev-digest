@@ -26,6 +26,10 @@ skill's `PRUNE.md`. No session notes. Entry format:
   explicit `createdAt` instead of running agents: faster, with deterministic ordering.
   `reviews.agent_id` has no FK, so random UUIDs work. Ref: `server/test/reviews.it.test.ts`,
   `server/src/db/schema/reviews.ts:18`
+- **2026-12-15** — `MockGitHubClient` answers every repository with the same workflow runs and
+  artifacts, so a multi-repo CI ingest test needs a per-repo subclass (`PerRepoGitHub`). A
+  workspace-wide `GET /ci/runs` test also needs its own workspace (an `AuthProvider` override),
+  or installations left by other tests in the file are ingested too. Ref: `server/test/ci-runs.it.test.ts`
 
 ## What Doesn't Work
 
@@ -69,6 +73,9 @@ _None yet._
   file was indexed: `clean` ignores files cut at `MAX_INDEXED_FILES` (`stats.bounded`) and files over
   `MAX_FILE_SIZE` (`stats.skippedTooLarge`), and nothing writes `repo_too_large`.
   Ref: `server/src/modules/repo-intel/pipeline/full.ts:250`, `walk.ts:66`
+- **2026-12-15** — The agent update route is `PUT /agents/:id` with a partial body; there is no
+  `PATCH /agents/:id`, though SPEC-04 (AC-24) says "agent PATCH". Save single agent fields
+  (`ci_fail_on`, …) with `PUT` / `useUpdateAgent`. Ref: `server/src/modules/agents/routes.ts`
 
 ## Tool & Library Notes
 

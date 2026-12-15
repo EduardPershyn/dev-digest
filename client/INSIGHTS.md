@@ -53,6 +53,10 @@ _None yet._
 - **2026-11-27** — `position: sticky` inside the PR detail tabs needs `top: 144`, not 0:
   `PrDetailHeader` is itself sticky at `top: 0` and 144 px tall at 1400 px width, so a `top: 0`
   element pins invisibly under it. Ref: `…/DiffTab/constants.ts` (`GROUP_HEADER_STICKY_TOP`)
+- **2026-12-15** — The vendored `Modal` renders `role="dialog"` but no accessible name, no Escape
+  handling and no focus trap. A dialog that must meet them adds its own (`useDialogA11y` in
+  `ExportWizard.tsx`: `aria-labelledby` on the dialog, focus in on open, Tab wrap, Escape → close);
+  reuse it rather than editing `src/vendor/ui`. Ref: `…/AgentEditor/_components/ExportWizard/ExportWizard.tsx`
 
 ## Tool & Library Notes
 
@@ -97,6 +101,9 @@ _None yet._
 - **2026-12-05** — jsdom has no `Element.prototype.scrollIntoView`; an effect calling it throws.
   In tests assign a `vi.fn` that records `this` and `delete` it in `afterEach`, so other suites
   see the real (missing) method. Ref: `DiffTab/DiffTab.test.tsx`, `diff-viewer/FileCard/FileCard.test.tsx`
+- **2026-12-15** — In jsdom a `FileReader` never finishes while `vi.useFakeTimers()` is on, so a
+  test that reads a `Blob` (e.g. a downloaded ZIP) hangs. Call `vi.useRealTimers()` before reading
+  it. Ref: `client/src/lib/ci.test.ts` (`downloadBase64Zip`)
 
 ## Recurring Errors & Fixes
 
