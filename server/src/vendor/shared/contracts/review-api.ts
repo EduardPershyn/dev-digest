@@ -72,6 +72,8 @@ export const ReviewRunResponse = z.object({
   pr_id: z.string(),
   runs: z.array(ReviewRunTarget),
   reviews: z.array(ReviewRecord),
+  /** SPEC-04: the parent run (= the runs' `batch_id`); null when no run was created. */
+  multi_agent_run_id: z.string().nullable(),
 });
 export type ReviewRunResponse = z.infer<typeof ReviewRunResponse>;
 

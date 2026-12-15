@@ -3,8 +3,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { FindingRecord } from "@devdigest/shared";
-import messages from "../../../../../../../../messages/en/prReview.json";
-import evalMessages from "../../../../../../../../messages/en/eval.json";
+import messages from "../../../messages/en/prReview.json";
+import evalMessages from "../../../messages/en/eval.json";
 import { FindingCard } from "./FindingCard";
 
 afterEach(() => {
@@ -130,5 +130,26 @@ describe("FindingCard (smoke, both themes)", () => {
     cleanup();
     renderWithIntl(<FindingCard f={FINDING} onAction={() => {}} />);
     expect(screen.queryByText(messages.finding.outsideScope)).not.toBeInTheDocument();
+  });
+  it("AC-23: with learn, the expanded card shows a disabled Learn button that says it needs Memory and sends nothing", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const onAction = vi.fn();
+    renderWithIntl(<FindingCard f={FINDING} defaultExpanded onAction={onAction} learn />);
+    const learn = screen.getByRole("button", { name: messages.finding.learn });
+    // Learn is shown but disabled until the Memory feature exists (Q-4).
+    expect(learn).toBeDisabled();
+    // Its tooltip explains why.
+    expect(learn).toHaveAttribute("title", messages.finding.learnTooltip);
+
+    fireEvent.click(learn);
+    // Clicking it sends no request and fires no finding action.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onAction).not.toHaveBeenCalled();
+    cleanup();
+
+    renderWithIntl(<FindingCard f={FINDING} defaultExpanded onAction={onAction} />);
+    // Without learn (the PR page), there is no Learn button.
+    expect(screen.queryByRole("button", { name: messages.finding.learn })).not.toBeInTheDocument();
   });
 });

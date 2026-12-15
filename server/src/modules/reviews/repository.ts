@@ -141,6 +141,11 @@ export class ReviewRepository implements ReviewStore {
 
   // ---- observability: agent_runs + run_traces ----------------------------
 
+  /** SPEC-04 — the parent `multi_agent_runs` row (id = the batch id of its agent runs). */
+  createMultiAgentRun(values: { id: string; workspaceId: string; prId: string }): Promise<void> {
+    return runRepo.createMultiAgentRun(this.db, values);
+  }
+
   /** Create an agent_runs row in `running` state; returns its id (= the runId). */
   createAgentRun(values: {
     workspaceId: string;

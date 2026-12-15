@@ -37,6 +37,13 @@ export interface NewAgentRun {
   batchId?: string | null;
 }
 
+/** SPEC-04 — the parent row of one run request; `id` is the `batch_id` of its agent runs (S-1). */
+export interface NewMultiAgentRun {
+  id: string;
+  workspaceId: string;
+  prId: string;
+}
+
 export interface AgentRunCompletion {
   status: 'done' | 'failed' | 'cancelled';
   durationMs: number;
@@ -91,6 +98,8 @@ export interface ReviewStore {
   deleteAgentRun(workspaceId: string, runId: string): Promise<boolean>;
   cancelRunIfRunning(runId: string): Promise<boolean>;
   reapStaleRunningRuns(): Promise<number>;
+  /** SPEC-04 — the parent `multi_agent_runs` row, created before its agent runs. */
+  createMultiAgentRun(values: NewMultiAgentRun): Promise<void>;
   createAgentRun(values: NewAgentRun): Promise<string>;
   completeAgentRun(runId: string, values: AgentRunCompletion): Promise<void>;
   markReviewed(prId: string, sha: string): Promise<void>;

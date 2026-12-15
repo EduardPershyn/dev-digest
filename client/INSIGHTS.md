@@ -111,4 +111,4 @@ _None yet._
   rerender (borderColor) when a conflicting property is set (borderLeftColor)") every time
   the focused card changes — reproduced with a bare `j` keypress. Likely fix: replace
   `borderColor` with per-side `borderTop/Right/BottomColor`. Not fixed (out of scope of
-  `specs/severity-filter.md`). Ref: `client/src/app/repos/[repoId]/pulls/[number]/_components/FindingCard/styles.ts:10`
+  `specs/severity-filter.md`). Ref: `client/src/components/finding-card/styles.ts:10`

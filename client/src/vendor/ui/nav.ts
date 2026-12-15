@@ -45,6 +45,12 @@ export const NAV: NavGroup[] = [
       { key: "context", label: "Project Context", icon: "FileText", href: "/repos/:repoId/context" },
     ],
   },
+  {
+    // M7 — Multi-Agent Review: Configure Run (/multi-agent) and its results pages
+    // (specs/multi-agent-review.md, AC-11). Shared with later M7/M8 screens. No g-shortcut.
+    section: "GLOBAL",
+    items: [{ key: "multi-agent", label: "Multi-Agent Review", icon: "Users", href: "/multi-agent" }],
+  },
 ];
 
 export const SETTINGS_ITEM: NavItemDef = {
