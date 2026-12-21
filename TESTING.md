@@ -32,7 +32,7 @@ If a test wouldn't catch a class of regression we care about, we don't write it.
 | reviewer-core | `reviewer-core/` | unit (engine) | vitest | `reviewer-core.yml` | no |
 | mcp | `mcp/` | unit + stdio process (fake API) | vitest | `mcp.yml` | no |
 | e2e web | `e2e/` | browser e2e (deterministic) | agent-browser + `run.ts` | `e2e-web.yml` | yes (stack) |
-| evals | `evals/` | model-backed harness evals (OpenRouter, **not hermetic**) | vitest + Agent SDK | `evals.yml` | no |
+| evals | `evals/` | model-backed harness evals (OpenRouter, **not hermetic**) | vitest + Agent SDK | `evals.yml` (manual only) | no |
 
 ## What each suite covers
 
@@ -63,10 +63,11 @@ main journeys (boot → PR list → PR detail; agents) against a real seeded sta
 No `chat`, no model key.
 
 **evals** — see `evals/README.md`. Evals of the Claude Code harness itself (skills, agents,
-`CLAUDE.md`), on OpenRouter with the `OPENROUTER_API_KEY` repo secret. Runs only on PRs touching
-`.claude/**`, `CLAUDE.md` or `evals/**`, and only the suites `evals/scripts/ci-detect.mjs` maps the
-change to: `skills` (`deepseek/deepseek-chat`) and `agents` (`anthropic/claude-haiku-4.5`) block,
-`workflow` (`anthropic/claude-haiku-4.5`) does not. `workflow_dispatch` runs all of them.
+`CLAUDE.md`), on OpenRouter with the `OPENROUTER_API_KEY` repo secret. **Disabled on PRs**: it runs
+only by hand (`workflow_dispatch`), which runs every suite — `skills` (`deepseek/deepseek-chat`),
+`agents` and `workflow` (`anthropic/claude-haiku-4.5`). Re-enabling its `pull_request` trigger makes it
+run on PRs touching `.claude/**`, `CLAUDE.md` or `evals/**`, only for the suites
+`evals/scripts/ci-detect.mjs` maps the change to.
 
 ## Running locally
 

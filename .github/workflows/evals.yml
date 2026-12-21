@@ -1,8 +1,9 @@
 # evals — model-backed evals of the Claude Code harness (@devdigest/evals). Uses pnpm.
 #
-# Not hermetic: every run spends real OpenRouter tokens (repo secret OPENROUTER_API_KEY), so it
-# runs only when the harness changes, and only the suites for what changed
-# (evals/scripts/ci-detect.mjs). `workflow_dispatch` runs every suite.
+# Not hermetic: every run spends real OpenRouter tokens (repo secret OPENROUTER_API_KEY).
+# DISABLED on PRs: it runs only when started by hand (Actions → evals → Run workflow), which runs
+# every suite. To re-enable it on PRs, restore the `pull_request` trigger below; it then runs only
+# the suites for what changed (evals/scripts/ci-detect.mjs).
 #
 #   changes  — maps the changed files onto skill / agent suites and the workflow tier
 #   skills   — content tier, deepseek/deepseek-chat          (blocking)
@@ -15,11 +16,12 @@
 name: evals
 
 on:
-  pull_request:
-    paths:
-      - '.claude/**'
-      - 'CLAUDE.md'
-      - 'evals/**'
+  # Disabled on PRs to save OpenRouter tokens. To re-enable:
+  # pull_request:
+  #   paths:
+  #     - '.claude/**'
+  #     - 'CLAUDE.md'
+  #     - 'evals/**'
   workflow_dispatch:
 
 permissions:
